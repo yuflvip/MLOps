@@ -24,8 +24,8 @@ from app.infrastructure.file_hashes import file_md5
 from app.infrastructure.onnx_metadata import inspect_onnx
 from app.application.services.exp_service import ExpService
 
-PLATFORMS = {"x86": (".onnx", "x86"), "3403": (".om", None), "692": (".bin", "692"),
-             "530": (".bin", "530"), "3588": (".rknn", "rk3588")}
+PLATFORMS = {"x86": ((".onnx", ".engine"), "x86"), "3403": ((".om",), None), "692": ((".bin",), "692"),
+             "530": ((".bin",), "530"), "3588": ((".rknn",), "rk3588")}
 
 
 def sha256(path):
@@ -97,7 +97,7 @@ class WeightPackageService:
         source = (root / source_file).resolve()
         if not source_file or Path(source_file).is_absolute() or not source.is_relative_to(root) or not source.is_file():
             raise ExpValidationError("所选模型文件不存在或不在实验目录内")
-        if source.stat().st_size == 0 or source.suffix.lower() != PLATFORMS[platform][0]:
+        if source.stat().st_size == 0 or source.suffix.lower() not in PLATFORMS[platform][0]:
             raise ExpValidationError("模型文件为空或格式与平台不匹配")
         conversions = list(self.session.scalars(select(ModelConversionModel).where(ModelConversionModel.exp_id == exp_id).order_by(ModelConversionModel.id.desc())))
         matching = [item for item in conversions if source_file.replace("\\", "/") in ([item.output_file] + json.loads(item.result_files_json or "[]"))]
@@ -175,7 +175,7 @@ class WeightPackageService:
             raise ExpValidationError("包名称去掉 weight_ 和 .tgz 后不能为空")
         model_filename = model_stem + source.suffix.lower()
         files = {model_filename: source}
-        if platform == "x86":
+        if source.suffix.lower() == ".onnx":
             try:
                 metadata_onnx = inspect_onnx(source)
                 dimensions = metadata_onnx["input_dimensions"]

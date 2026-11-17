@@ -15,8 +15,10 @@ from app.infrastructure.db.models import QuantizationDatasetModel
 from app.infrastructure.repositories import QuantizationDatasetRepository
 
 
-SUPPORTED_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-IMAGE_LIST_FILENAME = "ref_img_list.txt"
+from app.infrastructure.quantization_paths import (
+    SUPPORTED_IMAGE_SUFFIXES, IMAGE_LIST_FILENAME, resolve_dataset_directory,
+    dataset_directory_name, ensure_image_list, images_directory, image_files,
+)
 
 
 def _utc_iso(value: Optional[datetime]) -> Optional[str]:
@@ -27,12 +29,11 @@ def _utc_iso(value: Optional[datetime]) -> Optional[str]:
     return value.isoformat()
 
 
-def _serialize_dataset(dataset: QuantizationDatasetModel) -> Dict[str, Any]:
-    storage_path = Path(dataset.storage_path)
+def _serialize_dataset(dataset: QuantizationDatasetModel, storage_path: Path) -> Dict[str, Any]:
     return {
         "id": dataset.id,
         "name": dataset.name,
-        "storage_path": dataset.storage_path,
+        "storage_path": str(storage_path),
         "image_list_path": str(storage_path / IMAGE_LIST_FILENAME),
         "image_count": dataset.image_count,
         "size_bytes": dataset.size_bytes,
@@ -61,14 +62,14 @@ class QuantizationDatasetService:
             page=page, page_size=page_size, name=name
         )
         return {
-            "items": [_serialize_dataset(item) for item in items],
+            "items": [self._serialize_dataset(item) for item in items],
             "total": total,
             "page": page,
             "page_size": page_size,
         }
 
     def get_dataset(self, dataset_id: int) -> Dict[str, Any]:
-        return _serialize_dataset(self._get_dataset(dataset_id))
+        return self._serialize_dataset(self._get_dataset(dataset_id))
 
     def create_dataset(
         self, *, name: str, directory_name: str, description: Optional[str]
@@ -81,8 +82,10 @@ class QuantizationDatasetService:
             )
         self._storage_root.mkdir(parents=True, exist_ok=True)
         storage_path = self._storage_root / normalized_directory_name
-        if storage_path.exists() or self._repository.get_by_storage_path(
-            str(storage_path)
+        existing = self._repository.list_all()
+        if storage_path.exists() or any(
+            dataset_directory_name(item.storage_path, self._storage_root) == normalized_directory_name
+            for item in existing
         ):
             raise QuantizationDatasetConflictError(
                 f"量化数据集目录“{normalized_directory_name}”已存在"
@@ -94,7 +97,7 @@ class QuantizationDatasetService:
             dataset = self._repository.add(
                 QuantizationDatasetModel(
                     name=normalized_name,
-                    storage_path=str(storage_path),
+                    storage_path=normalized_directory_name,
                     image_count=0,
                     size_bytes=0,
                     description=self._normalize_description(description),
@@ -105,7 +108,7 @@ class QuantizationDatasetService:
             self._repository.rollback()
             shutil.rmtree(storage_path, ignore_errors=True)
             raise
-        return _serialize_dataset(dataset)
+        return self._serialize_dataset(dataset)
 
     def update_dataset(
         self, dataset_id: int, *, name: str, description: Optional[str]
@@ -120,7 +123,7 @@ class QuantizationDatasetService:
         dataset.name = normalized_name
         dataset.description = self._normalize_description(description)
         self._repository.commit()
-        return _serialize_dataset(dataset)
+        return self._serialize_dataset(dataset)
 
     def delete_dataset(self, dataset_id: int) -> bool:
         dataset = self._get_dataset(dataset_id)
@@ -155,7 +158,7 @@ class QuantizationDatasetService:
             raise QuantizationDatasetValidationError(
                 f"单张图片不能超过 {self._max_image_size_bytes // 1024 // 1024} MB"
             )
-        images_path = self._validated_storage_path(dataset) / "images"
+        images_path = images_directory(self._validated_storage_path(dataset))
         target = images_path / safe_name
         temp_path: Optional[Path] = None
         try:
@@ -175,11 +178,11 @@ class QuantizationDatasetService:
                 target.unlink()
             raise
         image = self._serialize_image(target)
-        return {"image": image, "dataset": _serialize_dataset(dataset)}
+        return {"image": image, "dataset": self._serialize_dataset(dataset)}
 
     def delete_images(self, dataset_id: int, names: List[str]) -> Dict[str, Any]:
         dataset = self._get_dataset(dataset_id)
-        images_path = self._validated_storage_path(dataset) / "images"
+        images_path = images_directory(self._validated_storage_path(dataset))
         normalized_names = list(dict.fromkeys(self._validate_filename(n) for n in names))
         targets = [images_path / name for name in normalized_names]
         missing = [path.name for path in targets if not path.is_file()]
@@ -191,28 +194,27 @@ class QuantizationDatasetService:
             target.unlink()
         self._sync_dataset_files(dataset)
         self._repository.commit()
-        return _serialize_dataset(dataset)
+        return self._serialize_dataset(dataset)
 
     def resolve_image(self, dataset_id: int, filename: str) -> Path:
         dataset = self._get_dataset(dataset_id)
         safe_name = self._validate_filename(filename)
-        target = self._validated_storage_path(dataset) / "images" / safe_name
+        target = images_directory(self._validated_storage_path(dataset)) / safe_name
+        if not target.resolve().is_relative_to(target.parent.resolve()):
+            raise QuantizationDatasetValidationError("量化图片路径超出数据集目录")
         if not target.is_file():
             raise QuantizationDatasetNotFoundError(f"图片“{safe_name}”不存在")
         return target
 
     def resolve_image_list(self, dataset_id: int) -> Path:
         dataset = self._get_dataset(dataset_id)
-        target = self._validated_storage_path(dataset) / IMAGE_LIST_FILENAME
-        if not target.is_file():
-            self._write_image_list(target.parent)
-        return target
+        return self._write_image_list(self._validated_storage_path(dataset))
 
     def regenerate_image_list(self, dataset_id: int) -> Dict[str, Any]:
         dataset = self._get_dataset(dataset_id)
         self._sync_dataset_files(dataset)
         self._repository.commit()
-        return _serialize_dataset(dataset)
+        return self._serialize_dataset(dataset)
 
     def _get_dataset(self, dataset_id: int) -> QuantizationDatasetModel:
         dataset = self._repository.get_by_id(dataset_id)
@@ -222,21 +224,21 @@ class QuantizationDatasetService:
             )
         return dataset
 
+    def _serialize_dataset(self, dataset: QuantizationDatasetModel) -> Dict[str, Any]:
+        return _serialize_dataset(dataset, self._validated_storage_path(dataset))
+
     def _validated_storage_path(self, dataset: QuantizationDatasetModel) -> Path:
-        path = Path(dataset.storage_path).resolve()
-        if path.parent != self._storage_root:
-            raise QuantizationDatasetValidationError("量化数据集存储路径不安全")
-        return path
+        try:
+            return resolve_dataset_directory(dataset.storage_path, self._storage_root)
+        except ValueError as exc:
+            raise QuantizationDatasetValidationError(str(exc)) from exc
 
     def _scan_images(self, dataset: QuantizationDatasetModel) -> List[Dict[str, Any]]:
-        images_path = self._validated_storage_path(dataset) / "images"
-        if not images_path.exists():
-            return []
-        return [
-            self._serialize_image(path)
-            for path in sorted(images_path.iterdir(), key=lambda item: item.name.lower())
-            if path.is_file() and path.suffix.lower() in SUPPORTED_IMAGE_SUFFIXES
-        ]
+        storage = self._validated_storage_path(dataset)
+        try:
+            return [self._serialize_image(path) for path in image_files(storage)]
+        except ValueError as exc:
+            raise QuantizationDatasetValidationError(str(exc)) from exc
 
     @staticmethod
     def _serialize_image(path: Path) -> Dict[str, Any]:
@@ -258,18 +260,11 @@ class QuantizationDatasetService:
         self._write_image_list(storage_path)
 
     @staticmethod
-    def _write_image_list(storage_path: Path) -> None:
-        images_path = storage_path / "images"
-        image_paths = [
-            str(path.resolve())
-            for path in sorted(images_path.iterdir(), key=lambda item: item.name.lower())
-            if path.is_file() and path.suffix.lower() in SUPPORTED_IMAGE_SUFFIXES
-        ]
-        target = storage_path / IMAGE_LIST_FILENAME
-        temp = storage_path / f".{IMAGE_LIST_FILENAME}.tmp"
-        text = "".join(f"{path}\n" for path in image_paths)
-        temp.write_text(text, encoding="utf-8")
-        os.replace(temp, target)
+    def _write_image_list(storage_path: Path) -> Path:
+        try:
+            return ensure_image_list(storage_path)
+        except ValueError as exc:
+            raise QuantizationDatasetValidationError(str(exc)) from exc
 
     @staticmethod
     def _normalize_name(name: str) -> str:

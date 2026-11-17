@@ -10,6 +10,7 @@ from app.domain.common.exceptions import (
     ExpNotFoundError,
     ExpValidationError,
 )
+from app.infrastructure.quantization_paths import resolve_dataset_directory, images_directory, ensure_image_list
 from app.infrastructure.config.settings import ModelConversionSettings
 from app.infrastructure.db.models import ModelConversionModel
 from app.infrastructure.repositories import (
@@ -255,27 +256,26 @@ class ModelConversionService:
             raise ExpValidationError("overwrite must be a boolean")
         result["overwrite"] = overwrite
         if result["precision"] in ("int8", "hybrid"):
-            dataset_id = params.get("quantization_dataset_id")
-            if type(dataset_id) is not int:
-                raise ExpValidationError("INT8 / 混合量化必须选择量化数据集")
-            dataset = self._quantization_dataset_repository.get_by_id(dataset_id)
-            if dataset is None or dataset.image_count <= 0:
-                raise ExpValidationError("量化数据集不存在或没有图片")
-            stored = Path(dataset.storage_path)
-            if self._quantization_storage_root is not None:
-                storage_root = self._quantization_storage_root.resolve()
-                # Dataset directories retain their names when the workspace is relocated.
-                # Rebase only missing records from a root with the same directory name.
-                if not stored.exists() and stored.parent.name == storage_root.name:
-                    stored = storage_root / stored.name
-            directory = (stored / "images").resolve()
-            if (self._quantization_storage_root is None or
-                not directory.is_relative_to(self._quantization_storage_root.resolve()) or
-                not directory.is_dir()):
-                raise ExpValidationError("量化图片目录不存在或超出配置的存储根目录")
-            result.update(quantization_dataset_id=dataset.id,
-                          quantization_dataset_name=dataset.name, dataset_dir=str(directory))
+            result.update(self._resolve_calibration_dataset(params))
         return result
+
+    def _resolve_calibration_dataset(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        dataset_id = params.get("quantization_dataset_id")
+        if type(dataset_id) is not int:
+            raise ExpValidationError("量化必须选择量化数据集")
+        dataset = self._quantization_dataset_repository.get_by_id(dataset_id)
+        if dataset is None or dataset.image_count <= 0:
+            raise ExpValidationError("量化数据集不存在或没有图片")
+        if self._quantization_storage_root is None:
+            raise ExpValidationError("未配置量化数据根目录")
+        try:
+            directory = images_directory(resolve_dataset_directory(dataset.storage_path, self._quantization_storage_root))
+        except ValueError as exc:
+            raise ExpValidationError(str(exc)) from exc
+        if not directory.is_dir():
+            raise ExpValidationError("量化图片目录不存在")
+        return dict(quantization_dataset_id=dataset.id,
+                    quantization_dataset_name=dataset.name, dataset_dir=str(directory))
 
     def _validate_novatek_params(self, params: Dict[str, Any], project) -> Dict[str, Any]:
         defaults = {"chip": 690, "op_mode": 2, "bit_mode": 1,
@@ -293,6 +293,10 @@ class ModelConversionService:
         quant_dir = (root / family).resolve()
         if not quant_dir.is_relative_to(root) or not quant_dir.is_dir():
             raise ExpValidationError("模型族量化目录不存在：%s" % quant_dir)
+        try:
+            ensure_image_list(quant_dir)
+        except ValueError as exc:
+            raise ExpValidationError(str(exc)) from exc
         for name in ("config/cnn25/gen_config.txt", "config/cnn25/sim_config.txt",
                      "config/mean_data.txt", "ref_img_list.txt"):
             path = quant_dir / name
@@ -428,9 +432,12 @@ class ModelConversionService:
             raise ExpValidationError("Quantization dataset was not found")
         if dataset.image_count <= 0:
             raise ExpValidationError("量化数据集没有图片，不能执行转换")
-        image_list_path = Path(dataset.storage_path) / "ref_img_list.txt"
-        if not image_list_path.is_file():
-            raise ExpValidationError("量化数据集的 ref_img_list.txt 不存在")
+        if self._quantization_storage_root is None:
+            raise ExpValidationError("未配置量化数据根目录")
+        try:
+            image_list_path = ensure_image_list(resolve_dataset_directory(dataset.storage_path, self._quantization_storage_root))
+        except ValueError as exc:
+            raise ExpValidationError(str(exc)) from exc
 
         input_shape = self._optional_text(
             params.get("input_shape"), name="input_shape", max_length=255
@@ -504,6 +511,7 @@ class ModelConversionService:
 
     def _validate_ascend_nnn_params(self, params: Dict[str, Any]) -> Dict[str, Any]:
         allowed = {
+            "quantize", "quantization_dataset_id", "max_samples",
             "input_shape",
             "insert_op_conf",
             "soc_version",
@@ -539,7 +547,19 @@ class ModelConversionService:
         if isinstance(enable_small_channel, bool) or enable_small_channel not in {0, 1}:
             raise ExpValidationError("enable_small_channel must be 0 or 1")
 
+        quantize = params.get("quantize", False)
+        if not isinstance(quantize, bool):
+            raise ExpValidationError("quantize must be a boolean")
+        count = params.get("max_samples", 0)
+        if type(count) is not int or not 0 <= count <= 10000:
+            raise ExpValidationError("max_samples 必须是 0 到 10000 的整数（0 表示全部图片）")
+        calibration = {}
+        if quantize:
+            if not re.fullmatch(r"[^:,\s]+:1,3,[1-9]\d*,[1-9]\d*", input_shape):
+                raise ExpValidationError("量化仅支持 NCHW、batch=1、三通道输入")
+            calibration = self._resolve_calibration_dataset(params)
         return {
+            "quantize": quantize, "max_samples": count, **calibration,
             "input_shape": input_shape,
             "insert_op_conf": insert_op_conf,
             "soc_version": self._required_text(

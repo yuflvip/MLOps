@@ -1,0 +1,1120 @@
+{
+  "source_onnx": "/mnt/yolo_tool/build/ultralytics-main-yolov26/runs/detect/detect_6class/yolov8n_20261101_exp/weights/best.onnx",
+  "source_sha256": "8152218ecede1f5899300a21feaf50abbe6aeef2b85867e5fb689b34748a819c",
+  "output_schema": "rockchip_yolov8_9outputs",
+  "toolkit": "2.5.0",
+  "runtime": "1.6.0",
+  "driver": "0.7.2",
+  "calibration_images": {
+    "int8_200": 200,
+    "auto_hybrid_200": 200
+  },
+  "held_out_images": 5,
+  "confidence_threshold": 0.25,
+  "nms_iou": 0.45,
+  "limitation": "Small-sample agreement against ONNX, not labeled validation-set mAP or steady-state benchmark",
+  "results": [
+    {
+      "precision": "fp16",
+      "sample": 0,
+      "finite": true,
+      "score_mae": 0.0018264021491631866,
+      "reference_detections": 10,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 10,
+      "matched_mean_iou": 0.9962646245956421,
+      "matched_mean_score_abs_diff": 0.00544067919254303,
+      "first_inference_ms": 38.885
+    },
+    {
+      "precision": "fp16",
+      "sample": 1,
+      "finite": true,
+      "score_mae": 0.0018289213767275214,
+      "reference_detections": 1,
+      "rknn_detections": 1,
+      "matched_same_class_iou_ge_05": 1,
+      "matched_mean_iou": 0.9972125887870789,
+      "matched_mean_score_abs_diff": 0.006122708320617676,
+      "first_inference_ms": 38.841
+    },
+    {
+      "precision": "fp16",
+      "sample": 2,
+      "finite": true,
+      "score_mae": 0.0018252893351018429,
+      "reference_detections": 26,
+      "rknn_detections": 26,
+      "matched_same_class_iou_ge_05": 26,
+      "matched_mean_iou": 0.9933183147357061,
+      "matched_mean_score_abs_diff": 0.004737001198988695,
+      "first_inference_ms": 41.36
+    },
+    {
+      "precision": "fp16",
+      "sample": 3,
+      "finite": true,
+      "score_mae": 0.0018422069260850549,
+      "reference_detections": 10,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 10,
+      "matched_mean_iou": 0.9937790691852569,
+      "matched_mean_score_abs_diff": 0.00660041868686676,
+      "first_inference_ms": 36.766
+    },
+    {
+      "precision": "fp16",
+      "sample": 4,
+      "finite": true,
+      "score_mae": 0.0018080469453707337,
+      "reference_detections": 11,
+      "rknn_detections": 11,
+      "matched_same_class_iou_ge_05": 11,
+      "matched_mean_iou": 0.994734444401481,
+      "matched_mean_score_abs_diff": 0.0036264089020815763,
+      "first_inference_ms": 38.379
+    },
+    {
+      "precision": "int8_200",
+      "sample": 0,
+      "finite": true,
+      "score_mae": 0.00014932149497326463,
+      "reference_detections": 10,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 10,
+      "matched_mean_iou": 0.9505941092967987,
+      "matched_mean_score_abs_diff": 0.030736741423606873,
+      "first_inference_ms": 25.655
+    },
+    {
+      "precision": "int8_200",
+      "sample": 1,
+      "finite": true,
+      "score_mae": 1.220982721861219e-05,
+      "reference_detections": 1,
+      "rknn_detections": 1,
+      "matched_same_class_iou_ge_05": 1,
+      "matched_mean_iou": 0.9758411645889282,
+      "matched_mean_score_abs_diff": 0.007438600063323975,
+      "first_inference_ms": 21.908
+    },
+    {
+      "precision": "int8_200",
+      "sample": 2,
+      "finite": true,
+      "score_mae": 0.00021304588881321251,
+      "reference_detections": 26,
+      "rknn_detections": 23,
+      "matched_same_class_iou_ge_05": 23,
+      "matched_mean_iou": 0.9233687027640964,
+      "matched_mean_score_abs_diff": 0.035135970167491745,
+      "first_inference_ms": 23.164
+    },
+    {
+      "precision": "int8_200",
+      "sample": 3,
+      "finite": true,
+      "score_mae": 0.0002871402830351144,
+      "reference_detections": 10,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 10,
+      "matched_mean_iou": 0.9426833808422088,
+      "matched_mean_score_abs_diff": 0.01391841471195221,
+      "first_inference_ms": 25.233
+    },
+    {
+      "precision": "int8_200",
+      "sample": 4,
+      "finite": true,
+      "score_mae": 9.745612624101341e-05,
+      "reference_detections": 11,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 9,
+      "matched_mean_iou": 0.9117286867565579,
+      "matched_mean_score_abs_diff": 0.031068139606051974,
+      "first_inference_ms": 21.081
+    },
+    {
+      "precision": "auto_hybrid_200",
+      "sample": 0,
+      "finite": true,
+      "score_mae": 5.4397383792093024e-05,
+      "reference_detections": 10,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 10,
+      "matched_mean_iou": 0.9633634805679321,
+      "matched_mean_score_abs_diff": 0.017255499958992004,
+      "first_inference_ms": 41.128
+    },
+    {
+      "precision": "auto_hybrid_200",
+      "sample": 1,
+      "finite": true,
+      "score_mae": 1.0497025868971832e-05,
+      "reference_detections": 1,
+      "rknn_detections": 1,
+      "matched_same_class_iou_ge_05": 1,
+      "matched_mean_iou": 0.9833353757858276,
+      "matched_mean_score_abs_diff": 0.011806786060333252,
+      "first_inference_ms": 39.548
+    },
+    {
+      "precision": "auto_hybrid_200",
+      "sample": 2,
+      "finite": true,
+      "score_mae": 0.00020319568284321576,
+      "reference_detections": 26,
+      "rknn_detections": 25,
+      "matched_same_class_iou_ge_05": 25,
+      "matched_mean_iou": 0.9603327512741089,
+      "matched_mean_score_abs_diff": 0.029794169664382933,
+      "first_inference_ms": 31.005
+    },
+    {
+      "precision": "auto_hybrid_200",
+      "sample": 3,
+      "finite": true,
+      "score_mae": 0.00023620238061994314,
+      "reference_detections": 10,
+      "rknn_detections": 10,
+      "matched_same_class_iou_ge_05": 10,
+      "matched_mean_iou": 0.9559749603271485,
+      "matched_mean_score_abs_diff": 0.0154073566198349,
+      "first_inference_ms": 33.896
+    },
+    {
+      "precision": "auto_hybrid_200",
+      "sample": 4,
+      "finite": true,
+      "score_mae": 7.954711327329278e-05,
+      "reference_detections": 11,
+      "rknn_detections": 8,
+      "matched_same_class_iou_ge_05": 8,
+      "matched_mean_iou": 0.9576144218444824,
+      "matched_mean_score_abs_diff": 0.03695988282561302,
+      "first_inference_ms": 37.436
+    }
+  ],
+  "date": "2026-11-12",
+  "method": "Automatic hybrid quantization, RKNN.build(do_quantization=True, auto_hybrid=True)",
+  "parameters": {
+    "target_platform": "rk3588",
+    "mean_values": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "std_values": [
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "quantized_dtype": "w8a8",
+    "quantized_algorithm": "normal",
+    "quantized_method": "channel",
+    "auto_hybrid": true,
+    "auto_hybrid_cos_thresh": 0.98,
+    "auto_hybrid_euc_thresh": null,
+    "optimization_level": 3,
+    "float_dtype": "float16",
+    "color_order": "rgb",
+    "resize_mode": "letterbox",
+    "padding_value": 114
+  },
+  "summary": {
+    "fp16": {
+      "reference_detections": 58,
+      "rknn_detections": 58,
+      "matched_detections": 58,
+      "unmatched_reference": 0,
+      "unmatched_rknn": 0,
+      "reference_match_fraction": 1.0,
+      "mean_matched_iou": 0.994241458588633,
+      "mean_matched_score_abs_diff": 0.0049928657967468785
+    },
+    "int8_200": {
+      "reference_detections": 58,
+      "rknn_detections": 54,
+      "matched_detections": 53,
+      "unmatched_reference": 5,
+      "unmatched_rknn": 1,
+      "reference_match_fraction": 0.9137931034482759,
+      "mean_matched_iou": 0.9311632907615518,
+      "mean_matched_score_abs_diff": 0.029089259089164016
+    },
+    "auto_hybrid_200": {
+      "reference_detections": 58,
+      "rknn_detections": 54,
+      "matched_detections": 54,
+      "unmatched_reference": 4,
+      "unmatched_rknn": 0,
+      "reference_match_fraction": 0.9310344827586207,
+      "mean_matched_iou": 0.9601102581730595,
+      "mean_matched_score_abs_diff": 0.025536456593760738
+    }
+  },
+  "compiled_convolution_operator_dtypes": {
+    "INT8": 25,
+    "FLOAT16": 43
+  },
+  "calibration_manifest": {
+    "calibration": [
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/0432b7e8-a7a1-4583-a320-d230faa6964f.jpg",
+        "sha256": "d1ea8299635f719d86d7ca3bb8b336ef8b43b3413775a1832156228509755a2d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/0_20200907164158_02_001.jpg",
+        "sha256": "3164e60ef6b25e5a5f70077b73d4cc20873545e26b605e9795be88136dc9fdb1"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/0_20200909092941_02_001.jpg",
+        "sha256": "e4b351f2371dbf39741bf2e39d54aa40d005a005d519ce9ec08f489e26c9ec62"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/0_20220622153437678_PLATE_INFO_001_DT.jpg",
+        "sha256": "568dc2549f0de7be967e7777a831c2f8688cb9319e57f332ad938bdaaa99a755"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/0_20220714074035886_PLATE_INFO_001_DT.jpg",
+        "sha256": "d924128a57fe9901a5b7c10279a1715f45ab7382f557b658fe36dc5b49187979"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/0_20221025162325790_PLATE_INFO_001_DT.jpg",
+        "sha256": "c6d31530e0e8a97e861fbe9ff6d53240d3480572e9331091f280540c6d95117f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1-1.jpg",
+        "sha256": "71fb702e8588ac1c7a2895c995ba4e8a45049015247cc0ab58da7430a1e84caa"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/10462_1616814118676.jpg",
+        "sha256": "80bbce2ed1982e0b03f31d4a9d9223adde3699d8444fff6e7bcd64c24216bcc2"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/10645_1584888140051.jpg",
+        "sha256": "3cb26fb50d6fb05ab871c9a9651281491b886f53f12eb0b7fd91770fbac976ae"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/10_1611576795822.jpg",
+        "sha256": "4a547f96e5c5289036b4a6419c0271ca8d2dfaae84f2def8c46e3088e8e64b69"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/11ef115a-637d-42b2-8e46-a5337ace2f72_cut.jpg",
+        "sha256": "55856a67aaa60ce29de4cb66aead6456a328404acc979759e0094c40cf7f073c"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/12016_1619403558073.jpg",
+        "sha256": "58adb6ba1aa17039b8a095e1cb28807e146b0a54cc6882fcbe4917e5bd4a2478"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/12701_1614984122179.jpg",
+        "sha256": "798d8ad08fbe92367179f2857e7ed1489e9f0ffd2d40e2f9c5debacbc26ba504"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/12928_1618238594526.jpg",
+        "sha256": "1ce406d8b3d258848f4ddb3ab7456c5c82e5c6a14df15df2ae5d4564be919050"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/12_1608213073975.jpg",
+        "sha256": "c831f85ebdb45c09b0237f65b10db82c7b52969ff81f6b7e4a570814ca563035"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/13002_1614258479494.jpg",
+        "sha256": "0a632d859589583f498f24c92e0c0b567b78915690ddbf8e59168af13c1c3d59"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/13318_1621385812026.jpg",
+        "sha256": "678e9e272dbedd9a0476df4b8cc1dccecd4ec40839cc04fecac16504b57c585d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/13471_1615950229278.jpg",
+        "sha256": "f1b6eda67edfae0828a851c1efc910477c4cf7c155b9111469d7ebe13d01411f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/13507_1616661114925.jpg",
+        "sha256": "4455c45c2e6793c02c650c7a4cc5debee17c03da519d1c8b4a85bf4d44d9d44d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/13831_1618835429098.jpg",
+        "sha256": "d982fadf3d6f51a4ac450f35731199d114d46008a6e01bee66c5f354e10d9f5e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577169840588.jpg",
+        "sha256": "d74eb77043a335707be04e20043e9c9568ecff768b5837d5ee140b1cfe34bf8d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577239948113.jpg",
+        "sha256": "147be750a633a1e5898d468ed98975086f0a85f48229e211c4a0393d8f02d0c8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577367289760.jpg",
+        "sha256": "dd8088d42d4bd2a25f37db334ff05dc87850cc1c301c0cac5583b69b852a3b85"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577486147487.jpg",
+        "sha256": "1fd6381178fd9660532587db8a40736b679f9a5d746b14ceea100380ab9b5859"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577498798814.jpg",
+        "sha256": "a185de3b49e4f0cb118e047713b38ea528a1ad6deef83009d1d99c748ec53028"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577675168934.jpg",
+        "sha256": "48d4977ad18db387bc3f836c39653ab2129e6305468b2075a6f2032f42148548"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577680849806.jpg",
+        "sha256": "2fbb01586ff342aca17f4567539713056ab7e299b913a6da5bf2c3ee9f40aa0b"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577720051410.jpg",
+        "sha256": "2c890f81275d4cd9e15c3c464361a253ff9fbeb69844377d94ea4c5d1fc4e873"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577778429377.jpg",
+        "sha256": "4ad387f9cc64a6ce376bf09f34e91cfa3a09d41b3ca313820c10332ae13df7db"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577852192599.jpg",
+        "sha256": "fd403317f2395a07dacacbf0ab0c2e75738ac34c360224644f74e31ec21929d9"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577859699742.jpg",
+        "sha256": "65a512b79c7af693c66ce4bd28d57d4beb59c398e25f79dd8a37da5c9009bc4a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577877668798.jpg",
+        "sha256": "9c8553d0c49e4c8ff24752ed05b4b3e97319fe9abbdc8d2398812fe48ee6aea7"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577932953857.jpg",
+        "sha256": "4e4e868ecd3a3dc9fefd7c3cfccf620594b68107267e5af9132604f9d0b6f91c"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577950255989.jpg",
+        "sha256": "d1002b86b021990d785ed9dba048f3c8fff20878d476c9bbd0c50df2954f2a3f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1577960789732.jpg",
+        "sha256": "0e3223f2af963f3d5dbe0f81793ad291e7afd21b148285cb07e89d266a73da57"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578004830635.jpg",
+        "sha256": "501391824b1b1ba4bcf4389b06b7c474903dbf7bd6ff3d0d124a1e94099ab064"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578029815244.jpg",
+        "sha256": "f9dbd4450e04a301131e203908d6f5df77c0e85279822cb3ed29789e471b7c87"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578059354321.jpg",
+        "sha256": "f17da357564be2bf1a0d2b888716639e1ace05a5de850d601b754c061a4abc17"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578110216313.jpg",
+        "sha256": "badffbdf7858926c07a845ca602d1efc5cd0c88522407aa26f166fca5291cbb5"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578120970579.jpg",
+        "sha256": "ba6980b9a59cc411192bacd3c9dd0fc7b962bbbd5f115e91e538e613021333ad"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578133264442.jpg",
+        "sha256": "208b41d90cf0d409e2fdce0b148c0d5b05a21ad43181b659416b3bc35b8bf181"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578365166696.jpg",
+        "sha256": "20a3b7f322ef655f11a4211088190e112466f588529db48acc63c2b9a1f670d2"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578373362543.jpg",
+        "sha256": "5b413f866b8592dba546bfe44eb910eccc3a51451225c16d83a67ef9f6c9497f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578458534438.jpg",
+        "sha256": "4b5a8009ce629475bd78fe15b254f41bb18876aaa3adbda2c504a7bc2cacece8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578474159368.jpg",
+        "sha256": "fb15dfa13bb68aee880f52512763b6550bf3119b063541416e143b7c910037d0"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1578497412532.jpg",
+        "sha256": "e41382393fa4f9519c360dd555be0f76fc6b647642a616f51320e462a4df7525"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1579125549076.jpg",
+        "sha256": "67d26b89b323f0117f64a18b68b826b3b31dd1443ac7762363b8dfff221af5ca"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1579166405513.jpg",
+        "sha256": "84dad8ed848437cf40c2524e3abbcdcca38b08714dc7cd937f091b00182de349"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1579406931217.jpg",
+        "sha256": "65131da1036b32d3635dd3d9ca4119f19a067c54bbea568c1163313067a36cd8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1579446767869.jpg",
+        "sha256": "607cb5b662bad24a5533b6c3617c460156ea7216c8e278552cc96b6bea075c06"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1579677381723.jpg",
+        "sha256": "e484d996a151c9a0ef3471a710d06db2007171fad0bea5d52dc5873add7dc61b"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1579942804496.jpg",
+        "sha256": "b5e5ae9ab1ed787ab9026b7ed9bd3985c928e4c904fd05f5c6315b91c94d2856"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1679595b-a51a-4c1a-8973-7f93d04f93f5.jpg",
+        "sha256": "68def1c20fcb5596dd3dd1f319decd4507fb19b26150ae6ea06f72e87ca8afba"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/18_1608355382330.jpg",
+        "sha256": "9c81d7cce7607b93148025425e0fe816df974388f8e6390f87abf091c6bc9579"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1954727116041932801.jpg",
+        "sha256": "92d4068cc90f6ffdc69399b1d4112fbf4ddb1afa5af684b04fb78a01722877a5"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1956847641916678145.jpg",
+        "sha256": "e1ab95f7e8d9ed0bd16aaadb65522a461c9a4b4e3772d5e216fad96eed77037b"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1957925294799114242.jpg",
+        "sha256": "3dcd1f005ff250d032d99d63864ea1bede1c8786870b0e5844c52ae3f1af0f09"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1959740804314484738.jpg",
+        "sha256": "699460e3a14f9540731c50ef5e64230f482d5396e8aea203d77b9e78466922e3"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1959913100052340737.jpg",
+        "sha256": "92d051c3480e0bbeb9c4095dc87d7f5965e67e14817de936a07102f1d8c53cdc"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1998275476103245824.jpg",
+        "sha256": "c1ebbb9ad9a01e1da3b1629ee5ee4d72bda0ad2d2775761ecaeb0bd770ecf14f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1998275504112807936.jpg",
+        "sha256": "5657edf51ad03eb59902a7857024b1317ceee043bf31242b9cca7961e9f39c35"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1b374964-961f-44f5-a468-01f10107dcce.jpg",
+        "sha256": "d2c87e236bce638e47b2dff7783b24120f132871f1806a132c4482bbf49e59ea"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/1e1beecb-cf9a-4401-8bd8-489e8edfa13d_cut.jpg",
+        "sha256": "b2a633ad1758446f2eaa860505859cfeeeaec984a874fa28490421eb193e9719"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/2.jpg",
+        "sha256": "0d5f8f01132188eb57fe295aa3a2896601c9b7171d6a09764d10b0731d36c8c2"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/20201104064346010_613.jpg",
+        "sha256": "ba5b9f283e7cc84c56fb03eb432694bd41fdbafbe3dbca4c831ec2dd295b679c"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/20_20221027084556991_PLATE_INFO_002_DT.jpg",
+        "sha256": "b0dd3c40ca566ba07548286fe39b95022befadda7a81fc8a916eed16fbe6f3ac"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/22_1608410545690.jpg",
+        "sha256": "334846dc28a5cc4d7dcb2fa129cea5395069b2b8889cbc5a4e6e33fadec92c19"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/2520cfff-50a8-4523-8189-ab544f972bff.jpg",
+        "sha256": "753589936da397189b5c8d90e1a653813877ea37aa76040d05c713ecded0d296"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/25bd3e51-12eb-4238-b458-58d1afd86449.jpg",
+        "sha256": "af64863f77d8d99508a2f564b14940c33eaea29ce932bcd71cda4fcc83f44c5e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/27262495752193061_16_BIG.jpg",
+        "sha256": "009e42402a42af0417c10f9da95a12d378eec876b0b2359355db039a68a7468b"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/27414632587330597_16_BIG.jpg",
+        "sha256": "1078eaf90416ca8e74cc590cff892c1f77805e1d0816260518b54db95cc5906d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/27559560034255909_16_BIG.jpg",
+        "sha256": "871341c05f1d99579e0f9ab437097ea416b0a7c9400151aaa8019e7439fe829d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/27999179347461157_16_BIG.jpg",
+        "sha256": "414a8f2d45ef2937b9377d74a6d7afc7b2265ec1d0369592bfb053fbcc1d1b95"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28021912911217701_16_BIG.jpg",
+        "sha256": "2f962504eb8ca62af3d7c70ed74f752ad05372b76224c04879cfbbba0c2d07b5"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28138060135007269_16_BIG.jpg",
+        "sha256": "603ab5f17ced998a54cd8bb8224f6184f6941c0ac485552e309e1f236f7e130d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28160235353211941_16_BIG.jpg",
+        "sha256": "8403422ed7f97c277b6a0da3e6a101085bfb7e29fb6b90128d45cfa0215045e2"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28378797950632997_16_BIG.jpg",
+        "sha256": "34f7b03441bfb6a2a70d3af581432ebd1f1ef6aedc63f445c0e3f9ed3ff01ef6"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28876155348059173_16_BIG.jpg",
+        "sha256": "a6f090edc88ee949ae0f597f7d10e3fafa2cc1aa8a0cba84ac42aa8cc58a9ed1"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28876576741393445_16_BIG.jpg",
+        "sha256": "f8137f274ca0c366183ad57590f38fa13f65ff89ba48a6c27325d0d07305ac1a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/28877100811617317_16_BIG.jpg",
+        "sha256": "b01cb3be423b99e897ae914f09f6d3b8d3fdbe07e8ead9357a27e46eeba3dbd6"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29137105313596453_16_BIG.jpg",
+        "sha256": "7a41118a3d3e0a522872b4903ed0f39fb2426558862a60e00dfe37dee12ab1c6"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29339780592436261_16_BIG.jpg",
+        "sha256": "b93d319edd337cf7af26be7967604c25b2053bb55ce1ed21d6438af46e427cb4"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29362838879405093_16_BIG.jpg",
+        "sha256": "5f97ac0c1019c8f7ffdc4d3c9a1e0bb9c485bd72de009694f067a3185a451ab0"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29410132056081445_16_BIG.jpg",
+        "sha256": "020e7deac414c4b84068d8e8514b38a28344c7d785b03aa8ba1112840d5f958a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29455813160469541_16_BIG.jpg",
+        "sha256": "ad70fcf6d9b89d59279e45b8af2fd42ee1bd6053b3346a0d7b15181d5bf8597d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29462710726951973_16_BIG.jpg",
+        "sha256": "f1ece087f95be3460b46c07d006c2092d17d3932609e6e3046e3c5ba4d75c266"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29467467218682917_16_BIG.jpg",
+        "sha256": "9ea1923cf584a477f37f1bb9f124f8d5caf797278549230604f87289eb075375"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29474914608088101_16_BIG.jpg",
+        "sha256": "883b27a0f894592e335f69dbdca62edf183066b864931c24764fd6880110d1f4"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29476311479092261_16_BIG.jpg",
+        "sha256": "a1b39a8a3eebc6250db335bba1d4ad0ca4b75c2593a42cb6177ec4a1e66070fe"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29480802186167333_16_BIG.jpg",
+        "sha256": "af2dd26d7d0889c2c28d3c97310283005d8a76a0c66166487622cbe30e095889"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29497261541032997_16_BIG.jpg",
+        "sha256": "e178e2875eead8d7c9d2755acb67d11438592c2c35a16ac27364ac4d38c3d476"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29499381711373349_16_BIG.jpg",
+        "sha256": "8752734a199759cd56302a0cca097e437fdb2245e4b7cd98476c444b99b55242"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29501491865715749_16_BIG.jpg",
+        "sha256": "b9bccb1a1a3afe0acac6685d5a1005835ea6a09e7c5a13c294a9354715073230"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29515082484417573_16_BIG.jpg",
+        "sha256": "6e4a119b5b06859ca4505c4729029a9b9a44daa5a0662804d863eb4e0e58b9cd"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29554782813291557_16_BIG.jpg",
+        "sha256": "8d7492a18c52b81a1ff3689ed12b3445ab96ac17edc8257797a63d7692079c42"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29554815579194405_16_BIG.jpg",
+        "sha256": "da1d342a1194ca06bed23e80870fd123d4f545db59119c52015b2f2bb0966366"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29559856612508709_16_BIG.jpg",
+        "sha256": "6e43d40fd077ec57e57f3764f2a5b12f25a5e35283158a071457f953ea944540"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29567804533376037_16_BIG.jpg",
+        "sha256": "671ed84a2fb6b71fa3ba24958b2dcfccedcd27048a570943f9e3bc7457c70b85"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29584499178275877_16_BIG.jpg",
+        "sha256": "db44fe99376c24892962a46fcb6765b459208159080f9176f7e7d846269b488e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29595501250741285_16_BIG.jpg",
+        "sha256": "eee3b9f47bf471ed41bc96eaf6e288d29cf0ee951fd8e93efff18315d9326c3f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29603115690886181_16_BIG.jpg",
+        "sha256": "ed9fec9b1082d9554c654210d29578a4accdf1135aeb648cca5e984d03ae9ef7"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29636219453309989_16_BIG.jpg",
+        "sha256": "e6cbd70994ca966a2514924a2db1efbdd32c296727b181da7e228328d6583bae"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29647048391263269_16_BIG.jpg",
+        "sha256": "41619208481c09bb08d7417a824966cf9e828ba02d9a830deed91773863c8304"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29720062164206629_16_BIG.jpg",
+        "sha256": "28ff366fed684942405a5ca145da7e5a052af2d62d1f097bd62b6db191af7e96"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29727840601637925_16_BIG.jpg",
+        "sha256": "8fb7b76371332ec8838749d6cdfbf392d927b5b5ef85d83bd24d8af0c7218cca"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29728151550559269_16_BIG.jpg",
+        "sha256": "39575eeec236bc023b78526c2b4fd4b3cd898ad794cc84ac68da7d6f1f69eb52"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29732234856498213_16_BIG.jpg",
+        "sha256": "d1c8362ff58d34a59a0bfc90c3533f74ec7f70b30c909be6135b6c212c13cf16"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29749616001942565_16_BIG.jpg",
+        "sha256": "b31bc82a3f1b64860b88f7b3dcd1d6b2f7d924f1cb251eaacf950fdee23baaf7"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29753319001949221_16_BIG.jpg",
+        "sha256": "479b330da21af4c82457461929ded699991cb648bb101de2fb417d878b78e517"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29805214588470309_16_BIG.jpg",
+        "sha256": "d8737e46200ba20594d8ac25e70425a2cc020903168477f1d7bdeb428e631a94"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29870273108902949_16_BIG.jpg",
+        "sha256": "37031b24ad5faa2e124a818418395f14e3b957297f4c8cd154417cc752352dd5"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29878822744622117_16_BIG.jpg",
+        "sha256": "9c8e3969e9810b53e265f905ea12b3931e96a9a4032fd5225c06eff5f9ca1eee"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29886146620163109_16_BIG.jpg",
+        "sha256": "37891f69e440cfe88fdf3675acf53f5aa23de77bc9ff5b3f23125383c7e3326e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29907843704423461_16_BIG.jpg",
+        "sha256": "2529a725724cfdac599a69be705e6f51aef6b2647db6801acdc5fe4dd3b0d997"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/29939825977066533_16_BIG.jpg",
+        "sha256": "bcad020e537be7670bb19db923beb9a7eea9c28aafe3d2e6d8b5fa564ab466ca"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/2_1608219919163.jpg",
+        "sha256": "7f3fbd881eb08e3127080f705d5b6d4e72d1b29e79b32f95a18f0377b6b8339e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/2b5f3549-ca36-428a-bd96-b38a5eb29941.jpg",
+        "sha256": "f1b13478f28565e13447258daac053f27ac14f8167e1a700ffd56aa935ab5813"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/2db56c5e-db17-4ea9-b170-518b901f1348.jpg",
+        "sha256": "50d215b4fec7013bafbaf71155e2c83c566ba74c71e28a6452dfcaee2371cbba"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/2ff2296f-dcf8-42d6-889f-d6ee233a4a84.jpg",
+        "sha256": "6af09c56fb99eef2f1feff2a395b83a8272b625070f8776d89fabf8621599147"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30004794957497381_16_BIG.jpg",
+        "sha256": "30ca95ad5fa221c3f4f904b2e5856b98d53a2dd69780297c1caa57d7d7f84eec"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30014833806017573_16_BIG.jpg",
+        "sha256": "ffd635c6b616c487f70f910ff51f750da574b9d116e6332d43b6a99419183980"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30014976613680165_16_BIG.jpg",
+        "sha256": "46d8c0507f6bf69f219da6a6664f80a9b61325f9a50f47a11b3ca4b0deddd272"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30023611091780645_16_BIG.jpg",
+        "sha256": "cec7b560da6c76ffc5fa798dedee55c17f918b1bc79819512417e3fe87408816"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30023941250614309_16_BIG.jpg",
+        "sha256": "ade8b8229871396515dc6829b2dfbe75de0c6168afb59816ddc5489ec1de5646"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30025353472771109_16_BIG.jpg",
+        "sha256": "c203f5e92e6dec41a3f627c87089a86e374e22f448a2e0e10b3000814ff767fb"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30041881865880613_16_BIG.jpg",
+        "sha256": "e005354f5dc075fa955346a83d2790d83dc4479b4ec5c384b6bb48170b03e2aa"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30043185707222053_16_BIG.jpg",
+        "sha256": "ac6f9419bbba5afe84e2878bff93b5d0d543449f612c88430475f8f1d654fde7"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30045058531066917_16_BIG.jpg",
+        "sha256": "67b52e02c88538a7c36570d9689d59930d17b83ca8582643af9d6d420db62e5f"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30051373223642149_16_BIG.jpg",
+        "sha256": "76d33929495a30c1b06d67da6a371cddf5831cbfee414078bfa06f5addec15b5"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30054028704482341_16_BIG.jpg",
+        "sha256": "f39ef1778fce59973025357d3f9a5f0bd5436d9d7bdae45973690c79271546c8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30054158912455717_16_BIG.jpg",
+        "sha256": "dbc73981cd17b1115a835294ad42aa97a276bd15fa7ad3997de039f775731929"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30057540091905061_16_BIG.jpg",
+        "sha256": "8efe83664f448c7deff9225c0714909ff1979569fb2e08e5f8dbb0fc6f4b6b0c"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30059877057430565_16_BIG.jpg",
+        "sha256": "7723144ed265a7d414933dd38dc21498dbb289e230aa505d74b3c428c7212a03"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30071925078230053_16_BIG.jpg",
+        "sha256": "177c6481e85857c0764cadc78b9e2545d5aa1cb5ff7a5efbd5204258dc5b7f76"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30163821473563685_16_BIG.jpg",
+        "sha256": "4b4ae5d17e808d857e198405b059bab4df6400af6f933371f5ed7e9e484b1c70"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30167409331536933_16_BIG.jpg",
+        "sha256": "807a04a3f7f483fa3f2389a44809fd8224db88547148c4f20337d1630976172e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30193099762304037_16_BIG.jpg",
+        "sha256": "3c16e7f2f18b0092636b26b11543abe8be6e8ee0d9b941bfef61848e96e5b2cb"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30193781840020517_16_BIG.jpg",
+        "sha256": "f25352abb23d04d23627aaa0308f8411525e611ef815a96c861729cb9d1d7c43"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30196704078726181_16_BIG.jpg",
+        "sha256": "f3de74f3cd25c158abebc5c35517397719625206fa85523c1ae551dbb1358735"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30218579756450853_16_BIG.jpg",
+        "sha256": "132e70611a265eed34a4d34dd8935e7668e7a7d023f4dbaa2386e76985720eb1"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30282782940857381_16_BIG.jpg",
+        "sha256": "77085c793f57bdd39954b83456c0f735cef1ee810dc584eb6d71939e139b4397"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30312849205101605_16_BIG.jpg",
+        "sha256": "cb00333cad634835f90db5390da1ce2d7acd840a8f53f8925313c40bccdbe8b8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30328861480715301_16_BIG.jpg",
+        "sha256": "c1f19dee7d196b6aa8fdfaa0e43eec30fad7ecdc62fe4b95d33d2071586af8e1"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30353841463493669_16_BIG.jpg",
+        "sha256": "a43258d54e1498c655e3b44d9f3778a46f44eb079d01ade377710506debfc6b2"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30381202284217381_16_BIG.jpg",
+        "sha256": "7ed7cc4d9f7e03d9319c765c3bf8bad86435540f652c531aafcd19518f4875fb"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30397592181408805_16_BIG.jpg",
+        "sha256": "77810660d744e581819964c1984b88c12444f8da0b2f453815283722351630d0"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30477056592577573_16_BIG.jpg",
+        "sha256": "fb44a1d7cab5ea83f7a2d5454100c036c23b039b9d65f1f7f85ea18a08c49500"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30477773214581797_16_BIG.jpg",
+        "sha256": "c2d0243298311e0daab7dfcb6072cddb42e828ac55fea950d3a65448d62b7b4e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30490583474635813_16_BIG.jpg",
+        "sha256": "1adaf0ccc722ded8a84a5b0d01b68593b7fdb2c765e94230c84494af1bb659d4"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30502987860280357_16_BIG.jpg",
+        "sha256": "92ea14372ec3669dfaa3ef61151077ebc16cd314aff8c159b4b45ccff34d12c9"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30587864148345893_16_BIG.jpg",
+        "sha256": "e54e88ea77361857bb66074f8fd8a716e0fcee47357f43c8446d6400f15e5eb3"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30590386401444901_16_BIG.jpg",
+        "sha256": "82571c1e1441a7adb24745ce1fa2984177c7dd9934758a1f7f3d13e9bd1b08eb"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30604717398688805_16_BIG.jpg",
+        "sha256": "1b2ca2b5e4a57d3a33ea489fbb063808a2335731641370995c7e59f137c17a18"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30604985414779941_16_BIG.jpg",
+        "sha256": "01ea947f04ea7acd6754f15498ace5740f5d0c12b325bda1c283c6b75c44a603"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30606889729393701_16_BIG.jpg",
+        "sha256": "dcdc8c4a2c883c26fb45c97bd8d81f18b0d1d84ebb7d68e5a150ad83719100ae"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30619696801776677_16_BIG.jpg",
+        "sha256": "17cd0dcf8a1af8eec38ba1a7b9fab14b2539f00c1ba13fc3986ab265cab95937"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30622737202414629_16_BIG.jpg",
+        "sha256": "10bbdbfe76b9a851e9ce1b12439f875410848e8882a75ce28e46f198050c8a7a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30636159646303269_16_BIG.jpg",
+        "sha256": "9fd9d6dd125134c96062723078aa3aa70a331ac50615fdd7cdfd6187a724b99d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30637168074425381_16_BIG.jpg",
+        "sha256": "ac1cbf05f9e5d0ecf15ac11b14474436158e04f55a2e866c87e43a45b0d59b96"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30637406277338149_16_BIG.jpg",
+        "sha256": "1ecf57dcb471883be97a3090989b8b81a1728cb8279a17131646da2ed6b1c029"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30683928876549157_16_BIG.jpg",
+        "sha256": "ba1d2df85db45ec1d1459145df8a360502c9e1a578064836f8309d0ed8792d76"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30713780174324773_16_BIG.jpg",
+        "sha256": "074eff93c0ede2b8720416dce4da90cedcd939b8487c5a10ffcdbec15eeceb7a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30724479273403429_16_BIG.jpg",
+        "sha256": "fc7b041720492b2561678a4d9f7eab71c7482558aa2e9163c50e0d65c0a38c73"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30747506572788773_16_BIG.jpg",
+        "sha256": "1babe1cdc361de06e068ffa72436cfd36f5a7b49745403b73bd217ebdf88c54a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30762861265421349_16_BIG.jpg",
+        "sha256": "cacbead4da9668a114118ae9621a721c3689f9607004fb1377fc38ae1025081c"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30768113909761061_16_BIG.jpg",
+        "sha256": "3e33e057eafc0bbb212b97d854e80e50c5f49596bdc335acf048d74713df668e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/30779155582813221_16_BIG.jpg",
+        "sha256": "988c28cf8a0cdb6def734fa0fd3639adf4b3543906d4156afd4006d48c968abd"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/31060941743326245_16_BIG.jpg",
+        "sha256": "191da0d7a62f8f3737b98b2d9701e2afa6216a388c2942e9c094e599015054d0"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/33_20221104093520030_PLATE_INFO_001_DT.jpg",
+        "sha256": "f04830f72845a2df199d34ba82f61a74939d85d3a9a5dfe00c8fc341c0b1238d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/3462359245_129,273,475,266.jpg",
+        "sha256": "31415404ae5017676076fbbf73e776abcee73864cba62a5bc74de4034fd943a9"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/35_1611022977706.jpg",
+        "sha256": "943b2a948d0f779e3aa92be41f6fde784795d636249350175beaafab13761c4d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/3_1611272341764.jpg",
+        "sha256": "f165415c7c54b7c43bd0e0b7c0d3e6ead9e67c6cc16b496b408ff65bfbdae1cb"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4706_1585779672039.jpg",
+        "sha256": "b174a04f34e89a6e552f0050937d72a70c94e7558d10d1be83076dd8fda28c20"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4715_1580685448364.jpg",
+        "sha256": "d6b2d2bd46ef98b677de76e123fd954e68e85192765a5f22fc94c5ac15ea2986"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4717_1618616891064.jpg",
+        "sha256": "7f2487c34310cec0ed24a6e7da330350e3d66899f390c131ea7fd456781d797d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4722_1585967456844.jpg",
+        "sha256": "94891bb4b8b801082b90538193b486538ca2c99c1627e55f428e661aa54a12f1"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4723_1586079092090.jpg",
+        "sha256": "74c445ffaa30ddf768dcb0d216473d19a9630b78b7dadbb480454e27f2fb5137"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4740_1615720682074.jpg",
+        "sha256": "325c439c7f652b4e128a13244b5463cc7376fc7435ec972ce1f28096d98ef2a7"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/4751_1615595087073.jpg",
+        "sha256": "e03428e3e6117584e1cea1a58bb69115865a67daa8ab836093cc2601156dbeb0"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/51251c18-127e-4585-9243-0befe462d306.jpg",
+        "sha256": "443eadb2599d3db4db14b6f20d7a0d0fbda6e621416403d772a2477ac869b9e3"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/56290ec5-be87-4761-86f4-d97d8730d86e.jpg",
+        "sha256": "21db9f5714400464e6c4a113991e33ed45f053c91bedf1dbd480c8f768a7ba4e"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/5885_1586403386633.jpg",
+        "sha256": "c83e709366872fd9e07f1cd48befd0b2e2c6cfaeb5cf7b8206e1ba4b5e01e421"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/60f19844-a5f6-40e3-8f7c-18ef22aae37f.jpg",
+        "sha256": "9ac8b76c24219d72f284063b2bc6f56e86fc4b4bc5be5974ebb20903e1228f60"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/6355_1615550997413.jpg",
+        "sha256": "0d9bd32819569d8a353274b510d9e38e0690fb7f008bb1283a58f3e0342c1fb0"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/6559_1616229599030.jpg",
+        "sha256": "3b29d5af0303bc00d8690c9d8809f4db82a7a2ebceaffc8dddc5d08daf715594"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/6d18ba41-0329-467c-839a-0533881bff258539.jpg",
+        "sha256": "0d42108122a5a1c531d3025b1e85734b6519a0eeadc6196c906112b4aede776d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/6fa900e4-30ef-43d5-873b-c3660240d396.jpg",
+        "sha256": "4725e5b63e3c4ae568e5b9db38bf5d3070ad44a3ecf4f724415b3f882d0d04e6"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/7374_1585944498689.jpg",
+        "sha256": "dce994e3f041f839ddf6132460d04fa201fd0cd5d25a53891ac53239ab50146b"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/7375_1618839891066.jpg",
+        "sha256": "9fded07611d2ab9a521eff28783cf739af7771ffd1ec88183802a4256bfcc1f6"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/7389_1616750100190.jpg",
+        "sha256": "3f620226a65baa3fe25d6627b785c8b4ef934a8383013039a834e8bb703915c8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/7461_1584551279670.jpg",
+        "sha256": "12194d2f8dd4cf63cf46fc552c0eec0a80c9a3bf76415a8f268fc8dda255e9fd"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/7820_1618775336706.jpg",
+        "sha256": "6d106a656ac771618e4e6acd06e566ef39f80e7ef4b8af4e830a76efda6eebca"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/7852_1618230870151.jpg",
+        "sha256": "1b8c90717a97303d81ac19753b559a2d5e9b9ca168e0aa525d40a694838b85a8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/81146626-6ffb-4285-be0b-4d5d744c29c8.jpg",
+        "sha256": "bf6d81c2a231ec34a27d89a3efe85fd2c894b16ba0d1c56b9d5bff5ea793cc55"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/8292231a-d63c-4f11-9fa0-ee7052b5e9d7.jpg",
+        "sha256": "6f3255c40acdd8444081840c3446a020ddb391446297d8e6ca0d79690c9f7d9d"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/8501_1586128308183.jpg",
+        "sha256": "99352f47ad33c73c9cdb683c8c26a798425637eb67eb45ad73f857bc442f82f8"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/8508_1580531945350.jpg",
+        "sha256": "f74081bac34e8cd32202031a8bee164217ce4233618c7985181abfcce5adce9a"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/8514_1580416550514.jpg",
+        "sha256": "e09f717a1fb9806c5d7ad3983e5821f8854102e15740a7944f16a55fdf33fca5"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/8540_1618495450788.jpg",
+        "sha256": "86f81f8687b7eddeef8cbc2196c77e4366429d2d7132ef66a909099e26fc84bb"
+      },
+      {
+        "calibration_source": "/tmp/rknn-business-validation/calibration200/8609_1616730220090.jpg",
+        "sha256": "150ee8f5750ec2d5e23e901ac12618a54943cc533cb97aecac7332e51e4cc917"
+      }
+    ],
+    "heldout_sha256": [
+      "0148cb6ed1fdb4fdf17d0b50b2cb8677925e446ac389b298cdf97e890f7e429a",
+      "1f778f6bb108dd93071f505ec40feeb331211003ce1f1bd94946d20730612850",
+      "5041f73150c8fc95e1a2e16a9cffe4429ddfa054a060917e022874fd361fa87f",
+      "5f81bd42a141357b8f4a6f05fad82fc7e4f12b0642a5cd29f5421cc656b1df57",
+      "f49f892bb89b8d8dc6c3f74aacb056452658c7da264615595ff2efbdf45d12fc"
+    ],
+    "same_as_int8_200": true,
+    "disjoint": true
+  },
+  "samples": [
+    {
+      "sample": 0,
+      "source": "/mnt/workspace/MLOps/backend/data/quantization-datasets/detect_6class/images/13907_1618232180183.jpg",
+      "adapted_onnx_max_abs": 0.0001220703125
+    },
+    {
+      "sample": 1,
+      "source": "/mnt/workspace/MLOps/backend/data/quantization-datasets/detect_6class/images/13918_1618496032065.jpg",
+      "adapted_onnx_max_abs": 9.1552734375e-05
+    },
+    {
+      "sample": 2,
+      "source": "/mnt/workspace/MLOps/backend/data/quantization-datasets/detect_6class/images/13971_1616829523050.jpg",
+      "adapted_onnx_max_abs": 0.0001220703125
+    },
+    {
+      "sample": 3,
+      "source": "/mnt/workspace/MLOps/backend/data/quantization-datasets/detect_6class/images/1576675457240.jpg",
+      "adapted_onnx_max_abs": 9.1552734375e-05
+    },
+    {
+      "sample": 4,
+      "source": "/mnt/workspace/MLOps/backend/data/quantization-datasets/detect_6class/images/1576796325308.jpg",
+      "adapted_onnx_max_abs": 0.0001220703125
+    }
+  ],
+  "conclusion": "Automatic hybrid improves ONNX agreement relative to INT8 on these five samples, but does not reach FP16; FP16 remains recommended for accuracy. No full labeled mAP validation or steady-state latency benchmark was performed.",
+  "ui_changed": false,
+  "artifacts": {
+    "best_rk3588_auto_hybrid.rknn": {
+      "path": "/mnt/yolo_tool/build/ultralytics-main-yolov26/runs/detect/detect_6class/yolov8n_20261101_exp/weights/best_rk3588_auto_hybrid.rknn",
+      "bytes": 7059693,
+      "sha256": "9213b47da68c9f47ca61fe788aaa8b33ae293a1e445d0385e3daa9f5039b2e48"
+    },
+    "best_rk3588_auto_hybrid.log": {
+      "path": "/mnt/yolo_tool/build/ultralytics-main-yolov26/runs/detect/detect_6class/yolov8n_20261101_exp/weights/best_rk3588_auto_hybrid.log",
+      "bytes": 184832,
+      "sha256": "d43befa7486447f8a644a6a28674586bb944eba7c255df60f12fea1f5e54a59f"
+    }
+  },
+  "adapted_onnx_sha256": "60fa5e50f2aec998d48a2e5edbbec478da411f5d149b06094d950b3c62a64d13",
+  "experiment_script_sha256": "ee10d27a5b6522ce218be4bdffc0fae6fc8ca6bd0f09346151c919aa2da04209"
+}

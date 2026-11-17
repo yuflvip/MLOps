@@ -23,6 +23,7 @@ resolved_config_path = resolve_config_path(
     or default_config_path()
 )
 settings = load_settings(resolved_config_path)
+config.attributes["quantization_storage_root"] = (Path(resolved_config_path).resolve().parent.parent / settings.quantization_dataset.storage_root).resolve()
 database_url = normalize_database_url(
     settings.database.url,
     Path(resolved_config_path).resolve().parent.parent,

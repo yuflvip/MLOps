@@ -87,7 +87,7 @@
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
-                <el-button v-if="['onnx','om','bin','rknn'].includes(row.extension.toLowerCase())" type="primary" size="small" @click="openPackage(row as ExpModelArtifactItem)">打包</el-button>
+                <el-button v-if="['onnx','engine','om','bin','rknn'].includes(row.extension.toLowerCase())" type="primary" size="small" @click="openPackage(row as ExpModelArtifactItem)">打包</el-button>
               </div>
             </template>
           </el-table-column>

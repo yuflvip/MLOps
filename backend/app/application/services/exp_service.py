@@ -31,8 +31,8 @@ TEXT_EXTENSIONS = {
     ".txt", ".log", ".yaml", ".yml", ".xml", ".md", ".ini", ".cfg",
     ".conf", ".py", ".sh", ".toml", ".html", ".uuid",
 }
-MODEL_EXTENSIONS = {".pt", ".pth", ".onnx", ".om", ".nb", ".rknn"}
-MODEL_ARTIFACT_EXTENSIONS = {".pt", ".pth", ".onnx", ".om", ".bin", ".rknn"}
+MODEL_EXTENSIONS = {".pt", ".pth", ".onnx", ".om", ".nb", ".rknn", ".engine"}
+MODEL_ARTIFACT_EXTENSIONS = {".pt", ".pth", ".onnx", ".om", ".bin", ".rknn", ".engine"}
 MAX_TEXT_PREVIEW_BYTES = 1024 * 1024
 
 

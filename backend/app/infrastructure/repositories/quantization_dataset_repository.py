@@ -30,6 +30,9 @@ class QuantizationDatasetRepository:
         )
         return self._session.scalar(stmt)
 
+    def list_all(self) -> List[QuantizationDatasetModel]:
+        return list(self._session.scalars(select(QuantizationDatasetModel)))
+
     def list_paginated(
         self, *, page: int, page_size: int, name: Optional[str]
     ) -> Tuple[List[QuantizationDatasetModel], int]:

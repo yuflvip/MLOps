@@ -235,6 +235,9 @@ def test_create_hisi3403_conversion_keeps_all_parameters(tmp_path: Path):
     (exp_root / "best.onnx").write_bytes(b"onnx")
     dataset_root = tmp_path / "quantization"
     dataset_root.mkdir()
+    service._quantization_storage_root = tmp_path
+    (dataset_root / "images").mkdir()
+    (dataset_root / "images/calibration.jpg").write_bytes(b"calibration")
     image_list = dataset_root / "ref_img_list.txt"
     image_list.write_text("/data/calibration.jpg\n", encoding="utf-8")
     dataset = QuantizationDatasetModel(

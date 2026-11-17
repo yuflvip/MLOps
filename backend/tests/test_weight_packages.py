@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 import tarfile
+import tempfile
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -56,7 +57,7 @@ def test_archive_naming_permissions_script_and_query(setup_package):
         script = tar.getmember(Path(item["unpacked_path"]).name + "/mklink.sh")
         assert script.mode == 0o755
         text = tar.extractfile(script).read().decode()
-        assert "test -f " in text
+        assert "test -f " not in text
         assert "if [ -e " not in text
         assert "拒绝覆盖" not in text
         assert "ln -sfn " in text
@@ -159,6 +160,9 @@ def test_ftp_success_collision_and_overwrite(setup_package,monkeypatch):
     assert ftp.files[item["package_name"]]==Path(item["local_path"]).read_bytes()
     with pytest.raises(ExpConflictError,match="FTP已存在"):
         service.upload(item["id"])
+    preserved = service.list()["items"][0]
+    assert preserved["upload_status"] == "succeeded" and preserved["ftp_uploaded"]
+    assert preserved["upload_error"] is None
     assert service.upload(item["id"],overwrite=True)["upload_status"]=="succeeded"
     assert list(ftp.files)==[item["package_name"]]
 
@@ -193,11 +197,11 @@ def test_package_api_preview_build_conflict_and_download(setup_package):
         session.commit()
     def dependency():
         with Session(engine) as session:
-            yield WeightPackageService(session,service.settings,root/"api-packages")
+            yield WeightPackageService(session,service.settings,storage)
     app=FastAPI();app.include_router(router);install_http_error_handlers(app)
     app.dependency_overrides[get_service]=dependency
     app.dependency_overrides[get_request_context]=lambda:SimpleNamespace(request_id="test")
-    with TestClient(app) as client:
+    with tempfile.TemporaryDirectory(prefix="wp-api-") as storage, TestClient(app) as client:
         preview=client.post('/weight-packages/preview',json=payload)
         assert preview.status_code==200
         body={**payload,"preview_token":preview.json()["data"]["preview_token"]}
@@ -206,6 +210,12 @@ def test_package_api_preview_build_conflict_and_download(setup_package):
         assert client.post('/weight-packages',json=body).status_code==409
         assert client.get('/weight-packages').json()["data"]["total"]==1
         assert client.get('/weight-packages/%s/download'%response.json()["data"]["id"]).status_code==200
+        id=response.json()["data"]["id"]
+        check=client.get('/weight-packages/%s/delete-check'%id)
+        assert check.status_code==200 and check.json()["data"]["allowed"]
+        deleted=client.request('DELETE','/weight-packages/%s'%id,json={"confirmation_token":check.json()["data"]["confirmation_token"]})
+        assert deleted.status_code==200
+        assert client.get('/weight-packages').json()["data"]["total"]==0
 
 
 def test_onnx_truncated_message_is_rejected(setup_package):
@@ -278,3 +288,163 @@ def test_repack_reads_current_config_and_model(setup_package):
     assert (Path(second["unpacked_path"])/(second["package_name"].removeprefix("weight_")[:-4] + ".om")).read_bytes()==b"model version 2"
     assert "confidence_threshold=0.2" in (Path(second["unpacked_path"])/"classify_two_wheel.cfg").read_text()
     assert not second["ftp_uploaded"]
+
+
+class DeletionFTP(FakeFTP):
+    def __init__(self):
+        super().__init__()
+        self.directory = "/"
+    def cwd(self, value):
+        if value == "/": self.directory = "/"
+        else: self.directory = self.directory.rstrip("/") + "/" + value
+    def mlsd(self):
+        if self.directory == "/": return [("weights", {"type": "dir"})]
+        if self.directory == "/weights": return [("classify_two_wheel", {"type": "dir"})]
+        return [(name, {"type": "file"}) for name in self.files]
+
+
+def configure_deletion_ftp(service, monkeypatch, ftp):
+    monkeypatch.setattr("app.application.services.weight_package_service.ftplib.FTP", lambda: ftp)
+    service.settings.ftp.enabled = True
+    service.settings.ftp.host = "localhost"
+    service.settings.ftp.username = "test"
+    monkeypatch.setenv(service.settings.ftp.password_env, "test-password")
+
+
+def mark_uploaded(service, item):
+    record = service.session.get(WeightPackageModel, item["id"])
+    record.ftp_uploaded = True
+    record.upload_status = "succeeded"
+    record.ftp_path = "/weights/classify_two_wheel/" + item["package_name"]
+    service.session.commit()
+
+
+def test_delete_unuploaded_package_record_archive_and_directory(setup_package):
+    service,payload,root,_ = setup_package
+    item = build(service,payload)
+    check = service.deletion_check(item["id"])
+    assert check["allowed"]
+    assert service.delete(item["id"],check["confirmation_token"]) == {"deleted": True}
+    assert service.list()["total"] == 0
+    assert not Path(item["local_path"]).exists()
+    assert not Path(item["unpacked_path"]).exists()
+
+
+def test_uploaded_remote_package_cannot_be_deleted(setup_package,monkeypatch):
+    service,payload,root,_ = setup_package
+    item = build(service,payload); mark_uploaded(service,item)
+    ftp = DeletionFTP(); ftp.files[item["package_name"]] = b"remote"
+    configure_deletion_ftp(service,monkeypatch,ftp)
+    check = service.deletion_check(item["id"])
+    assert not check["allowed"] and check["message"] == "已上传FTP不能删除"
+    token = service._deletion_token(service.session.get(WeightPackageModel,item["id"]))
+    with pytest.raises(ExpValidationError,match="已上传FTP不能删除"):
+        service.delete(item["id"],token)
+    assert Path(item["local_path"]).exists() and service.list()["total"] == 1
+
+
+def test_uploaded_but_remote_missing_can_be_deleted(setup_package,monkeypatch):
+    service,payload,root,_ = setup_package
+    item = build(service,payload); mark_uploaded(service,item)
+    configure_deletion_ftp(service,monkeypatch,DeletionFTP())
+    check = service.deletion_check(item["id"])
+    assert check["allowed"]
+    service.delete(item["id"],check["confirmation_token"])
+    assert service.list()["total"] == 0 and not Path(item["unpacked_path"]).exists()
+
+
+def test_delete_rechecks_ftp_after_confirmation(setup_package,monkeypatch):
+    service,payload,root,_ = setup_package
+    item = build(service,payload); mark_uploaded(service,item)
+    ftp=DeletionFTP();configure_deletion_ftp(service,monkeypatch,ftp)
+    check=service.deletion_check(item["id"])
+    ftp.files[item["package_name"]]=b"appeared after confirmation"
+    with pytest.raises(ExpValidationError,match="已上传FTP不能删除"):
+        service.delete(item["id"],check["confirmation_token"])
+    assert Path(item["local_path"]).exists()
+
+
+def test_ftp_permission_error_is_not_treated_as_missing(setup_package,monkeypatch):
+    import ftplib
+    service,payload,root,_=setup_package
+    item=build(service,payload);mark_uploaded(service,item)
+    ftp=DeletionFTP();ftp.mlsd=Mock(side_effect=ftplib.error_perm("550 Permission denied"))
+    configure_deletion_ftp(service,monkeypatch,ftp)
+    with pytest.raises(ExpValidationError,match="无法校验"):
+        service.deletion_check(item["id"])
+    assert Path(item["local_path"]).exists()
+    assert service.list()["items"][0]["upload_status"]=="succeeded"
+
+
+def test_delete_database_failure_restores_local_files(setup_package,monkeypatch):
+    service,payload,root,_=setup_package
+    item=build(service,payload);check=service.deletion_check(item["id"])
+    monkeypatch.setattr(service.session,"commit",Mock(side_effect=RuntimeError("database failed")))
+    with pytest.raises(RuntimeError): service.delete(item["id"],check["confirmation_token"])
+    assert Path(item["local_path"]).is_file() and Path(item["unpacked_path"]).is_dir()
+    assert service.list()["total"]==1
+
+
+def test_delete_blocks_changed_package_and_unsafe_directory(setup_package):
+    service,payload,root,_=setup_package
+    item=build(service,payload);check=service.deletion_check(item["id"])
+    record=service.session.get(WeightPackageModel,item["id"])
+    record.sha256="changed";service.session.commit()
+    with pytest.raises(ExpConflictError,match="重新确认"):
+        service.delete(item["id"],check["confirmation_token"])
+    record.unpacked_path=str(root);service.session.commit()
+    check=service.deletion_check(item["id"])
+    with pytest.raises(ExpValidationError,match="路径"):
+        service.delete(item["id"],check["confirmation_token"])
+    assert root.is_dir() and Path(item["local_path"]).is_file()
+
+
+def test_package_paths_are_stored_relative_and_remain_downloadable(setup_package):
+    service,payload,root,_=setup_package
+    item=build(service,payload)
+    record=service.session.get(WeightPackageModel,item["id"])
+    assert record.local_path==record.project_key+"/"+record.package_name
+    assert record.unpacked_path==record.local_path[:-4]
+    assert Path(item["local_path"]).is_absolute()
+    assert service.download(item["id"])[0].read_bytes()==Path(item["local_path"]).read_bytes()
+    check=service.deletion_check(item["id"])
+    service.delete(item["id"],check["confirmation_token"])
+    assert not Path(item["local_path"]).exists()
+
+
+def test_migrate_windows_and_linux_package_paths(setup_package):
+    import importlib.util
+    from alembic.operations import Operations
+    from alembic.migration import MigrationContext
+    service,payload,root,_=setup_package
+    first=build(service,payload)
+    second=build(service,{**payload,"package_name":"linux_package_v2"})
+    one=service.session.get(WeightPackageModel,first["id"])
+    two=service.session.get(WeightPackageModel,second["id"])
+    one.local_path="V:\\mnt\\project\\data\\weight-packages\\"+one.local_path.replace("/","\\")
+    one.unpacked_path=one.local_path[:-4]
+    two.local_path="/mnt/project/data/weight-packages/"+two.local_path
+    two.unpacked_path=two.local_path[:-4]
+    service.session.commit()
+    path=Path(__file__).resolve().parents[1]/"migrations/versions/f02b4367cd85_relative_package_paths.py"
+    spec=importlib.util.spec_from_file_location("path_migration",path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    with Operations.context(MigrationContext.configure(service.session.connection())):
+        module.upgrade();module.upgrade()
+    service.session.commit();service.session.expire_all()
+    for item in (first,second):
+        assert service.download(item["id"])[0]==Path(item["local_path"])
+        record=service.session.get(WeightPackageModel,item["id"])
+        assert record.local_path==record.project_key+"/"+record.package_name
+        check=service.deletion_check(item["id"])
+        service.delete(item["id"],check["confirmation_token"])
+        assert not Path(item["local_path"]).exists()
+
+
+def test_relative_paths_cannot_escape_configured_storage(setup_package):
+    service,payload,root,_=setup_package
+    item=build(service,payload)
+    record=service.session.get(WeightPackageModel,item["id"])
+    record.local_path="../outside.tgz";service.session.commit()
+    with pytest.raises(ExpValidationError,match="超出配置存储目录"):
+        service.download(item["id"])

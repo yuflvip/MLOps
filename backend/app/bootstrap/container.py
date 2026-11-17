@@ -61,6 +61,7 @@ def build_container(config_path: Optional[Union[Path, str]] = None) -> Applicati
         session_factory=session_factory,
         settings=settings.model_conversion,
         log_dir=conversion_log_dir,
+        quantization_storage_root=(config_dir.parent / settings.quantization_dataset.storage_root).resolve(),
     )
     container = ApplicationContainer(
         config_path=resolved_config_path,

@@ -1,0 +1,16 @@
+{
+  "image": "hisi3403-tools:ubuntu18-20261025-r1",
+  "model": "/mnt/yolo_tool/build/convnext_cls/runs/classify/classify_twowheel/exp_b3_20261028/best.onnx",
+  "model_sha256": "262b586a8e0579d7946d5a9c63970bb5f70c2fb3730407e36651c1003598cc6d",
+  "output": "/tmp/mlops-nnn-docker-change/validation/best.om",
+  "output_size_bytes": 32605652,
+  "output_sha256": "2171f86135f5ee2464ee2acf550b4174d5f9ea317dcdfe77a9747dfd4fbe413f",
+  "compile_seconds": 23,
+  "success_container_removed": "mlops-hisi3403-nnn-gO5mvCC8",
+  "cancel_return_code": 143,
+  "cancel_container_removed": "mlops-hisi3403-nnn-Cr58xoDl",
+  "failure_return_code": 1,
+  "failure_container_removed": "mlops-hisi3403-nnn-kwMJ6Twu",
+  "existing_output_preserved_on_failure": true,
+  "conda_backup_tested": false
+}

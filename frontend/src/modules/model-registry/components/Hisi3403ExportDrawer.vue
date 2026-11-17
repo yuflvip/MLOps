@@ -24,11 +24,27 @@
           <el-option label="昇腾 NNN" value="ascend_nnn" />
         </el-select>
       </el-form-item>
+      <el-form-item v-if="form.conversion_type === 'ascend_nnn'" label="精度模式">
+        <el-select v-model="form.quantize">
+          <el-option label="不量化" :value="false" />
+          <el-option label="PTQ 量化（AMCT）" :value="true" />
+        </el-select>
+      </el-form-item>
       <el-form-item
-        v-if="form.conversion_type === 'svp_nnn'"
+        v-if="form.conversion_type === 'svp_nnn' || form.quantize"
         label="量化数据集"
         prop="quantization_dataset_id"
       >
+        <template #label>
+          <span class="dataset-label">量化数据集
+            <el-popover v-if="form.conversion_type === 'ascend_nnn'" trigger="click" :width="320"
+              content="HGNET 校准使用 RGB、直接拉伸及所选 AIPP 的归一化参数，使用所选量化数据集的全部图片。">
+              <template #reference>
+                <el-button link aria-label="查看量化数据集校准说明" :icon="QuestionFilled" @click.stop />
+              </template>
+            </el-popover>
+          </span>
+        </template>
         <el-select
           v-model="form.quantization_dataset_id"
           filterable
@@ -54,9 +70,7 @@
         <div class="shape-field">
           <el-input v-model="form.input_shape" :disabled="shapeLoading" clearable placeholder="从ONNX读取；可手动修改，例如 input:1,3,224,224" />
           <p v-if="shapeLoading" class="shape-hint">正在读取所选ONNX的输入名与维度…</p>
-          <p v-if="detectedShape" class="shape-hint">ONNX原始输入：{{ detectedShape }}</p>
           <el-alert v-if="shapeNotice" :title="shapeNotice" type="warning" :closable="false" show-icon />
-          <p v-else-if="detectedShape" class="shape-hint">已按ONNX实际输入自动填写，可手动修改。</p>
         </div>
       </el-form-item>
       <el-form-item label="AIPP配置（--insert_op_conf）">
@@ -177,6 +191,7 @@
 
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import {
   ElMessage,
   ElMessageBox,
@@ -207,7 +222,6 @@ const submitting = ref(false)
 const datasetLoading = ref(false)
 const shapeLoading = ref(false)
 const shapeRequiresManual = ref(false)
-const detectedShape = ref('')
 const shapeNotice = ref('')
 let shapeRequestId = 0
 const datasets = ref<QuantizationDatasetItem[]>([])
@@ -217,6 +231,7 @@ const form = reactive({
   conversion_type: 'svp_nnn' as 'svp_nnn' | 'ascend_nnn',
   output_file: '',
   quantization_dataset_id: undefined as number | undefined,
+  quantize: true,
   input_shape: '',
   insert_op_conf: 'insert_op.cfg' as
     | 'insert_op.cfg'
@@ -245,7 +260,7 @@ const rules: FormRules<typeof form> = {
   quantization_dataset_id: [
     {
       validator: (_rule, value, callback) => {
-        if (form.conversion_type === 'svp_nnn' && value == null) {
+        if ((form.conversion_type === 'svp_nnn' || form.quantize) && value == null) {
           callback(new Error('请选择量化数据集'))
           return
         }
@@ -318,7 +333,6 @@ async function loadInputShape(requestId: number, expId: number, path: string) {
   try {
     const data = await getOnnxInputMetadata(expId, path)
     if (requestId !== shapeRequestId || !visible.value) return
-    detectedShape.value = data.inputs.map(input => `${input.name}:${input.dimensions.map(value => value ?? '?').join(',')}`).join('; ')
     form.input_shape = data.input_shape || (data.inputs.length === 1 && data.inputs[0]?.dimensions.length === 4 ? data.shape_template : '')
     shapeRequiresManual.value = !data.input_shape
     shapeNotice.value = data.warnings.join(' ')
@@ -334,8 +348,8 @@ function resetForm() {
   const modelName = props.artifact?.name.replace(/\.onnx$/i, '.om') || 'model.om'
   form.output_file = `hisi_atc_output_svp_nnn/${modelName}`
   form.quantization_dataset_id = undefined
+  form.quantize = true
   form.input_shape = ''
-  detectedShape.value = ''
   shapeNotice.value = ''
   shapeRequiresManual.value = false
   form.insert_op_conf = props.modelArchitecture?.toLowerCase().includes('hgnet')
@@ -366,7 +380,7 @@ watch(
       form.output_file = `hisi_atc_output_nnn/${modelName}`
       form.insert_op_conf = 'insert_op_nnn_hgnet.cfg'
       form.soc_version = 'OPTG'
-      form.quantization_dataset_id = undefined
+      form.quantize = true
     } else {
       const modelName = props.artifact?.name.replace(/\.onnx$/i, '.om') || 'model.om'
       form.output_file = `hisi_atc_output_svp_nnn/${modelName}`
@@ -399,7 +413,7 @@ async function handleSubmit() {
     : '昇腾 NNN'
   try {
     await ElMessageBox.confirm(
-      `确认开始转换海思3403吗？转换类型：${typeLabel}；源文件：${props.artifact.relative_path}；目标文件：${form.output_file.trim()}；量化数据集：${form.conversion_type === 'svp_nnn' ? dataset?.name || '-' : '不需要'}；覆盖同名文件：${form.overwrite ? '是' : '否'}`,
+      `确认开始转换海思3403吗？转换类型：${typeLabel}；源文件：${props.artifact.relative_path}；目标文件：${form.output_file.trim()}；量化数据集：${form.conversion_type === 'svp_nnn' || form.quantize ? dataset?.name || '-' : '不量化'}；覆盖同名文件：${form.overwrite ? '是' : '否'}`,
       '海思3403转换确认',
       {
         type: 'warning',
@@ -443,6 +457,8 @@ async function handleSubmit() {
         params: {
           input_shape: form.input_shape.trim(),
           insert_op_conf: 'insert_op_nnn_hgnet.cfg',
+          quantize: form.quantize,
+          ...(form.quantize ? { quantization_dataset_id: form.quantization_dataset_id! } : {}),
           soc_version: form.soc_version.trim(),
           enable_single_stream: form.enable_single_stream,
           enable_small_channel: form.enable_small_channel,
@@ -474,6 +490,19 @@ function buildCommandPreview() {
   const scriptRoot = isSvp
     ? 'backend/scripts/model_conversion/hisi3403/svp_nnn'
     : 'backend/scripts/model_conversion/hisi3403/ascend_nnn'
+  if (!isSvp) {
+    const args = [
+      'bash', shellQuote(`${scriptRoot}/export_nnn_om.sh`),
+      '--model', shellQuote(sourcePath), '--input_shape', shellQuote(form.input_shape.trim()),
+      '--insert_op_conf', shellQuote(`${scriptRoot}/configs/${form.insert_op_conf}`),
+      '--output', shellQuote(outputPath), '--soc_version', shellQuote(form.soc_version.trim()),
+      '--enable_single_stream', String(form.enable_single_stream),
+      '--enable_small_channel', String(form.enable_small_channel),
+    ]
+    if (form.quantize) args.push('--quantize', 'true', '--dataset-dir',
+      shellQuote(`${dataset?.storage_path.replace(/\/+$/, '') || ''}/images`))
+    return args.join(' ')
+  }
   const atcArgs = [
     '--framework=5',
     `--model=${shellQuote(sourcePath)}`,
@@ -481,17 +510,7 @@ function buildCommandPreview() {
     `--insert_op_conf=${shellQuote(`${scriptRoot}/configs/${form.insert_op_conf}`)}`,
     `--output=${shellQuote(outputPath)}`,
   ]
-  const environmentLines = isSvp
-    ? [
-      'source /usr/local/Ascend/ascend-toolkit/svp_latest/x86_64-linux/script/setenv.sh',
-    ]
-    : [
-      'source /root/miniconda3/etc/profile.d/conda.sh',
-      'conda activate ascend-env',
-      'source /usr/local/Ascend/ascend-toolkit/latest/x86_64-linux/bin/setenv.bash',
-      'export NPU_INCLUDE_PATH=/usr/local/Ascend/ascend-toolkit/latest/acllib/include/acl',
-      'export NPU_LIB_PATH=/usr/local/Ascend/ascend-toolkit/latest/acllib/lib64/stub',
-    ]
+  const environmentLines = ['source /usr/local/Ascend/ascend-toolkit/svp_latest/x86_64-linux/script/setenv.sh']
   if (isSvp) {
     atcArgs.push(
       `--image_list=${shellQuote(dataset?.image_list_path || '')}`,
@@ -531,6 +550,7 @@ function buildCommandPreview() {
 </script>
 
 <style scoped>
+.dataset-label { display: inline-flex; align-items: center; gap: 6px; }
 .shape-field { width: 100%; }
 .shape-hint { margin: 6px 0; color: var(--el-text-color-secondary); font-size: 12px; overflow-wrap: anywhere; }
 .form-section-title {

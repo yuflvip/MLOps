@@ -1,0 +1,1665 @@
+{
+  "failed_task_id": 121,
+  "reference_workflow": "/opt/hisi3403/experiments/twowheel_b5_20261114_qat/ptq_worker.py",
+  "original_failures": [
+    "AMCT SIGSEGV exit 139",
+    "ATC ConcatD UBFusion compile error with all layers quantized"
+  ],
+  "profile": {
+    "float_layers": "five stem Conv plus one Gemm",
+    "ort_threads": [
+      4,
+      1
+    ],
+    "native_threads": 4,
+    "ub_fusion": "off",
+    "all_calibration_images": 105
+  },
+  "model": "/mnt/yolo_tool/build/convnext_cls/runs/classify/classify_vehicle_special/exp_b5_20261113/best.onnx",
+  "model_sha256": "9bf5234863f0cd0d9ae23805336a2843fe78594f9fe3a278b7c2db064353bb16",
+  "calibration": {
+    "calibration_samples": 105,
+    "input_shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "color": "RGB",
+    "resize": "stretch",
+    "mean": [
+      123.675,
+      116.28,
+      103.53
+    ],
+    "scale": [
+      0.017124753831663668,
+      0.01750700280112045,
+      0.017429193899782137
+    ],
+    "images": [
+      {
+        "image": "/calibration/20251223141347G60LJ-CAM09_281image_small.jpg",
+        "sha256": "c1b99e475b6707e116345861d7cfc05c5fb146950b76ddd787f9c26174f953d0"
+      },
+      {
+        "image": "/calibration/20251223141359A30TV03_664image_small.jpg",
+        "sha256": "6cdbf15505a1612fa68e7cdcf148aa577c18195a158ec4124f0df7c7f8238653"
+      },
+      {
+        "image": "/calibration/20251223141411A20TV07_929image_small.jpg",
+        "sha256": "621992c0c85c4c87e764e0bdd84228b4c290bf60e8ef909e5f9bbd0c0e28ba38"
+      },
+      {
+        "image": "/calibration/20251223141515A20TV63_682image_small.jpg",
+        "sha256": "f7db816781c4fce29ed9c87ef00a145ba0cda077e5933e82be1919c6ebb71838"
+      },
+      {
+        "image": "/calibration/20251223141606A20TV05_608image_small.jpg",
+        "sha256": "c11f775ad568b5119ed3916c314403af35cb948b5a8c20ba6533f4f2dc7b5719"
+      },
+      {
+        "image": "/calibration/20251223141659A20TV04_551image_small.jpg",
+        "sha256": "9dde59e7edd1023f05572f312a37f5e465ca9ff952de9d225cf22b762c9f2450"
+      },
+      {
+        "image": "/calibration/20251223141751JMB1TV015_419image_small.jpg",
+        "sha256": "858abb6baaf8fa4b60d45859a77abec92c2fc218c7d85517a76f1f844c7b8173"
+      },
+      {
+        "image": "/calibration/20251223141809A20TV16_34image_small.jpg",
+        "sha256": "9fe915c57d78db55240b0447800d12198c5d40d59d9fbc96b11eac1b9a9539c1"
+      },
+      {
+        "image": "/calibration/20251223141859A20ZTV08_581image_small.jpg",
+        "sha256": "1dd4fe7da0e00f718a7268c1b5bc7becd68cd7854daf66b071b8eb1b0dcb3b19"
+      },
+      {
+        "image": "/calibration/20251223141904A20TV01_756image_small.jpg",
+        "sha256": "b174c8ed56d8c537489a6257538f68ee8f92e5005470f1e5481013306d82ae30"
+      },
+      {
+        "image": "/calibration/20251223141909A20ZTV08_379image_small.jpg",
+        "sha256": "b40cd3fd0406510f77f76b05c80c8b63daa83376eea649262000044b0f319150"
+      },
+      {
+        "image": "/calibration/20251223141952A20TV36_650image_small.jpg",
+        "sha256": "80bd363ccd4698c2e2890bb85f0077470182b7eaecd5e02e1b9119bb6caab33a"
+      },
+      {
+        "image": "/calibration/20251223141956A20TV36_963image_small.jpg",
+        "sha256": "35352642a8fbe6f3148ddef01ee80433ab905491026ec062b2cded490d9f3bcc"
+      },
+      {
+        "image": "/calibration/20251223142120A20TV39_30image_small.jpg",
+        "sha256": "1a6a2d5d27a29dbd62c15ce24849182b06a953c617901ca6d291e4f26adc9e9a"
+      },
+      {
+        "image": "/calibration/20251223142123A20TV39_427image_small.jpg",
+        "sha256": "4d592739a47a907b5b1e575456cd8971399296c9cecd8302b68d3df12a121473"
+      },
+      {
+        "image": "/calibration/20251223142125A20TV67_983image_small.jpg",
+        "sha256": "6339d57f8817c03222919bc33ede2de6c4d87ad5bdabb4f22a564540bbed5621"
+      },
+      {
+        "image": "/calibration/20251223142150JMB2CR003_763image_small.jpg",
+        "sha256": "c72fe8971566fdab809fc3381ca5f2b4adbceb7309ff3b1fafe40ebdd225db0c"
+      },
+      {
+        "image": "/calibration/20251223142159A20TV40_913image_small.jpg",
+        "sha256": "cd40ac322a79bbee2f3069ba9b7eea39d447de62a02082f2fbf5a0cf35093717"
+      },
+      {
+        "image": "/calibration/20251223142516A20TV63_950image_small.jpg",
+        "sha256": "311c8a213c1f585361ae2517e0ca62ffc2a02c64e8bcc6c48be7d240f2605b39"
+      },
+      {
+        "image": "/calibration/20251223143014A20TV25_592image_small.jpg",
+        "sha256": "b42fbaefbfdb34fcc6276975d252fe09488839487402bb333e218e69d60013e2"
+      },
+      {
+        "image": "/calibration/20251223143305A20TV16_707image_small.jpg",
+        "sha256": "102df186cc6726247d56bd591b75cf08d1f6435daed7fbf9d5352e711b313003"
+      },
+      {
+        "image": "/calibration/20251223143341A20TV17_181image_small.jpg",
+        "sha256": "3d60092a87ca95d1ac3ef9c9efe5a35a605c51104e66924487da9ae137fcdb90"
+      },
+      {
+        "image": "/calibration/20251223143347A20TV63_838image_small.jpg",
+        "sha256": "c11fa1beec80ec07de7956360ca73a448c9a90dcc09df2551654d583fe6d0c18"
+      },
+      {
+        "image": "/calibration/20251223143348A20TV63_408image_small.jpg",
+        "sha256": "01389a861807efe60b22d8bd552539f3dac7b1a7f41fd86634360ec6050ef6e0"
+      },
+      {
+        "image": "/calibration/20251223143448A20TV20_218image_small.jpg",
+        "sha256": "e517940aec2940cebd0283915b231f6a48c3be285b689dc12443a102803519a0"
+      },
+      {
+        "image": "/calibration/20251223143655A20TV65_304image_small.jpg",
+        "sha256": "59fb7e70c208714a87f07de569cfb6c2c8f1e6cb772da5a2d94bc24b8519cc4a"
+      },
+      {
+        "image": "/calibration/20251223143713A20TV63_48image_small.jpg",
+        "sha256": "420ff4887008c9eb211266a28bd9e7600ccfb03927010535a013b1f0e51234c2"
+      },
+      {
+        "image": "/calibration/20251223144006G60LJ-CAM05_203image_small.jpg",
+        "sha256": "6b56d26e01d89bfe2c472d092af70de04090172b9f42f4b3c8c47ff26d400025"
+      },
+      {
+        "image": "/calibration/20251223144032A20TV25_490image_small.jpg",
+        "sha256": "30332cc649576cf4e7f150fa77d197aa2a1b17f344e9451ddc1d9b224c99f1a0"
+      },
+      {
+        "image": "/calibration/20251223144036A20TV25_693image_small.jpg",
+        "sha256": "482c5df4adc764244d219d8377ca8f5398003f8679f5439404831662578126b3"
+      },
+      {
+        "image": "/calibration/20251223144039A20TV25_184image_small.jpg",
+        "sha256": "5147caeea5b62210eb2a61fcd2890b8069cb835e49b74982b3afb3ffc2a70ab1"
+      },
+      {
+        "image": "/calibration/20251223144108A20TV26_331image_small.jpg",
+        "sha256": "4c768e37e84eb9c0c4447222a595de2a828f535f205ec35612ac49a8878ee19e"
+      },
+      {
+        "image": "/calibration/20251223144212A20TV25_303image_small.jpg",
+        "sha256": "bb52bdd0d8ec4cb1d9bcd8878b0aa9e34d435c5e1cd39254e7e758b688f53f41"
+      },
+      {
+        "image": "/calibration/20251223144219A20TV29_227image_small.jpg",
+        "sha256": "05e18f1ac03ecdc908fc3498e9c8f3cde192c6f48615432eecdeed1f0638a57c"
+      },
+      {
+        "image": "/calibration/20251223144220A20TV07_718image_small.jpg",
+        "sha256": "de5d46c9175d45b64320925ee48700fb99169dfd62b57201397bbd3d3938a3e8"
+      },
+      {
+        "image": "/calibration/20251223144223A20TV07_568image_small.jpg",
+        "sha256": "a43479995ac52e3c3a6f54066d48f00ddc6f2d565d41c9c1ada127723b091110"
+      },
+      {
+        "image": "/calibration/20251223144229G60LJ-CAM15_712image_small.jpg",
+        "sha256": "37c2a3b1f64b13c662e011f7154b7a7f5abc58e7c2dcd2adcc3df05b415a1e5d"
+      },
+      {
+        "image": "/calibration/20251223144241A20TV63_584image_small.jpg",
+        "sha256": "6f73228a99e1668c06070522f261ab2d247a84b28ba652c9e10591753b833092"
+      },
+      {
+        "image": "/calibration/20251223144307A20TV30_413image_small.jpg",
+        "sha256": "b7365666cc83fcefacf1f105095094a3aced08155eb65ee70d012c475f504523"
+      },
+      {
+        "image": "/calibration/20251223144310A20TV25_439image_small.jpg",
+        "sha256": "f076944909709ad897c2e1c8941a36a7d357aae3199ac089c8270c7ae5cd14d5"
+      },
+      {
+        "image": "/calibration/20251223144336A20TV26_534image_small.jpg",
+        "sha256": "f63f08bc7771c1e571a7b458624ba815afb4c88ca865bd73e8be722135de4da9"
+      },
+      {
+        "image": "/calibration/20251223144415A20TV31_100image_small.jpg",
+        "sha256": "bff37165b0d5c033ddb8b3eb772c936bdeac5481075855fe9d00213ce7ec6065"
+      },
+      {
+        "image": "/calibration/20251223144430G60LJ-CAM05_837image_small.jpg",
+        "sha256": "9da2f79bc6cd3e02a93f590b6cf8138bacb6988f5d63cf133a44dc0638c5f49c"
+      },
+      {
+        "image": "/calibration/20251223144605A20TV34_217image_small.jpg",
+        "sha256": "8d99ace618d2eabf529a584f01c23a94db9acfb8809b2787edea0421a4dc2c97"
+      },
+      {
+        "image": "/calibration/20251223144613A20TV30_544image_small.jpg",
+        "sha256": "103f71e21435dd86916ef9273d907be9ae150f397d174ebe20b696199cd45395"
+      },
+      {
+        "image": "/calibration/20251223144821A20TV32_651image_small.jpg",
+        "sha256": "432796e0d4893e65f6d3e2aa888af098c51cbbdbeb0500617e535f7866d60f36"
+      },
+      {
+        "image": "/calibration/20251223144946A20TV05_264image_small.jpg",
+        "sha256": "939f71a324bc6a96df0344d8505513fa868cd170a4a013d9da44e7ce5014f5ff"
+      },
+      {
+        "image": "/calibration/20251223144952A20TV05_85image_small.jpg",
+        "sha256": "4b3e1fdc3be2e5a898a86de6732746f75759dc8ca0679ec41df8a3ce51d78ae8"
+      },
+      {
+        "image": "/calibration/20251223145023JMB1TV017_194image_small.jpg",
+        "sha256": "1957aefcc18e8359f75b9aca798f331aac6d7b2761dfb120d7390709759b8332"
+      },
+      {
+        "image": "/calibration/20251223145219A20TV63_477image_small.jpg",
+        "sha256": "1ec118282b006e5cf4fd787cac38a4eb331c00c79e346908a8daa9a640718c94"
+      },
+      {
+        "image": "/calibration/20251223145911G60LJ-CAM17_394image_small.jpg",
+        "sha256": "562bdd36806672c396ed52b536d90aa7e086772df4885fe3014de1f377ebc32e"
+      },
+      {
+        "image": "/calibration/20251223150334A20TV16_542image_small.jpg",
+        "sha256": "bcf91f850ef2ba5b0b50af89f6c3e6c4a8e9ec37cf8c99047bf112fab50ad262"
+      },
+      {
+        "image": "/calibration/20251223150856A20TV63_600image_small.jpg",
+        "sha256": "e0f67291c4c0a56f6f0d7729732ffac7aee2276c4b655a0a57dbe9bbc3f4b94a"
+      },
+      {
+        "image": "/calibration/20251223151017A20TV01_565image_small.jpg",
+        "sha256": "afc5f13692bfd400b8163164d2bbecfdd40be41bc1490ccb7d435b71522be6b7"
+      },
+      {
+        "image": "/calibration/dianpingche(1).jpg",
+        "sha256": "177e36f999aab3250cbf47b3aa5d4910f80c7cc01c835a5cdb839eebc37bfaf5"
+      },
+      {
+        "image": "/calibration/dianpingche(10).jpg",
+        "sha256": "7f9ab5572881b848c21131426adf3e8897f7d8518ad4fe035541a44789412f95"
+      },
+      {
+        "image": "/calibration/dianpingche(2).jpg",
+        "sha256": "9ce28dfbe1b1c2172ca11afb74f082ce9e2eecd9af17ab89d41f27f3aebdfb12"
+      },
+      {
+        "image": "/calibration/dianpingche(3).jpg",
+        "sha256": "1e5d5f5a76a2a830421c004a2bf64ffae633b243d616ecf045b0dac6528dd668"
+      },
+      {
+        "image": "/calibration/dianpingche(4).jpg",
+        "sha256": "f1025386c7509e80de47349875e510d8eec1c3f741c99a098ecd17ec331d7aaf"
+      },
+      {
+        "image": "/calibration/dianpingche(5).jpg",
+        "sha256": "35c7e34091f073532ef8561e38d936a29a5214048dbafa555ac905051fcb99d1"
+      },
+      {
+        "image": "/calibration/dianpingche(6).jpg",
+        "sha256": "f44aa5b7fd7602339aff88146cb272f34c38e2d052f8e02b573e8d2aa464a175"
+      },
+      {
+        "image": "/calibration/dianpingche(7).jpg",
+        "sha256": "de0f8d9fdb375de671a330f6d4ba1229e6178339c1e9bc54d98da2e786c15767"
+      },
+      {
+        "image": "/calibration/dianpingche(8).jpg",
+        "sha256": "af5d58d2db46080dbf298dad2c5f0d5de63ffe6f6fc7ef0afaa0214f5e4d4ab0"
+      },
+      {
+        "image": "/calibration/dianpingche(9).jpg",
+        "sha256": "cec2030af3038075830e55700f92ba592ca0546d600869f0da9935488c46ee00"
+      },
+      {
+        "image": "/calibration/image_small.jpg",
+        "sha256": "3bff90001756e1a4e27c927cec2ae9ecee475e4fa048e2be5b9ea064d2b926b2"
+      },
+      {
+        "image": "/calibration/motoche(1).jpg",
+        "sha256": "3acf06072916dd4d72d01ce3ad2345aea7b62df077ffbfe325b0530929cbbc6f"
+      },
+      {
+        "image": "/calibration/motoche(10).jpg",
+        "sha256": "b532af5081db6e15d1f095fea41cb605af048a641e5506f1106f45fa3e64da06"
+      },
+      {
+        "image": "/calibration/motoche(2).jpg",
+        "sha256": "87052e260e041e44e82ae088f40bb9bec8ca403e677dadaeeb39936cf1206c5d"
+      },
+      {
+        "image": "/calibration/motoche(3).jpg",
+        "sha256": "9a349b083f44d0318eeb31d67837ff0680b453e6098ddeb3103f5736a07c1a3b"
+      },
+      {
+        "image": "/calibration/motoche(4).jpg",
+        "sha256": "94600360fc7be73e55dcc3933f9e1cf8b57717d4b6a9e72f4bace5cb74f6635d"
+      },
+      {
+        "image": "/calibration/motoche(5).jpg",
+        "sha256": "6f910d7b1e1528dd09a50356e5744eedad8b3f0167a9eb784246f46701482795"
+      },
+      {
+        "image": "/calibration/motoche(6).jpg",
+        "sha256": "335a4779cc11a25b7a08425cf74fde4e9489bdbb2841ee36043d94efc59d2477"
+      },
+      {
+        "image": "/calibration/motoche(7).jpg",
+        "sha256": "45a32676e37752ba9ed8c2c29bf8347c18e113ba3b57231e6f962778385526f9"
+      },
+      {
+        "image": "/calibration/motoche(8).jpg",
+        "sha256": "15ef0664484a0fc60cb411c1b1f9547c7372e510a5a6e761182ca95471c00974"
+      },
+      {
+        "image": "/calibration/motoche(9).jpg",
+        "sha256": "0cccf3c505285c1aee2ad997aa9b624fa8dd33d23271f2c694bc37b27a437a3c"
+      },
+      {
+        "image": "/calibration/other(1).jpg",
+        "sha256": "d5258393fd8b201dc7ffb66e8bd92658339c24d1828c7f52cb15a6b009e77704"
+      },
+      {
+        "image": "/calibration/other(10).jpg",
+        "sha256": "5d32ce13a50f766d2cb88a722ce5ebe678d5b43c1a309a36d4d64328ca415f78"
+      },
+      {
+        "image": "/calibration/other(2).jpg",
+        "sha256": "94b7a1acebfb1285890e9c5b2f654f3ff3c3cfc3c07bbd5a5e16454543e24a93"
+      },
+      {
+        "image": "/calibration/other(3).jpg",
+        "sha256": "aa3ae0126942ded434ee8669d9c9e2f064e964d6d291509f165543ecfbda9536"
+      },
+      {
+        "image": "/calibration/other(4).jpg",
+        "sha256": "9b6d384443689543773c6c930049d4b366d50f970b7f7eb99863ee992caeebc7"
+      },
+      {
+        "image": "/calibration/other(5).jpg",
+        "sha256": "0fc01b0e7de65db7c58080479c7eb23c1a9875f1359a9ce9dd340eed17c6a793"
+      },
+      {
+        "image": "/calibration/other(6).jpg",
+        "sha256": "e8da4b45249ddf0f200a9b0e3a48e14ad85e29abbd185c6483c02d0c3e27a289"
+      },
+      {
+        "image": "/calibration/other(7).jpg",
+        "sha256": "6afa1c3b4b79cb168c03488bd81849fd444c5ba275e26662adc88f30f492f306"
+      },
+      {
+        "image": "/calibration/other(8).jpg",
+        "sha256": "04509ab2083145ca1a30539f97667f9f0c71352639d8de3cb57b6db82cdb7b27"
+      },
+      {
+        "image": "/calibration/other(9).jpg",
+        "sha256": "a10ce93c0d172bca3b80097fef2bf92bcecc922cbbf7c301a38910c1245ec484"
+      },
+      {
+        "image": "/calibration/xingren(1).jpg",
+        "sha256": "d826e9ead109da8a282070c86890f6c5f62eb4021ec9390d95e19866c2128a7f"
+      },
+      {
+        "image": "/calibration/xingren(10).jpg",
+        "sha256": "d478ce98266bdb908ee7f0958c028f59a2f214e397a5306190fa46908b283e45"
+      },
+      {
+        "image": "/calibration/xingren(2).jpg",
+        "sha256": "d6a2a498230e81f25533e3d77b5a313ea09eda2aeb4010da77751f13255a0927"
+      },
+      {
+        "image": "/calibration/xingren(3).jpg",
+        "sha256": "00403a92f684bdf9d98db16c43773ef7d0f53e94962a24ee50c56891455e523f"
+      },
+      {
+        "image": "/calibration/xingren(4).jpg",
+        "sha256": "79ddd969868888d37d82b0a0ffec96bfbe567d954790c507c7c6d36cf4356c19"
+      },
+      {
+        "image": "/calibration/xingren(5).jpg",
+        "sha256": "c0ec2c92c6f64a03a55e0c233e601c87358d233d3bf3d0cfeedec4836c5a2a1f"
+      },
+      {
+        "image": "/calibration/xingren(6).jpg",
+        "sha256": "46857f08bdf9c734035471186dbc94b68bfb474c3de0bb59efacfa7645f35974"
+      },
+      {
+        "image": "/calibration/xingren(7).jpg",
+        "sha256": "11535ae30fa7b4e5842426aab8ac4065fceea8ebd0da6be69790b6fcdd665a13"
+      },
+      {
+        "image": "/calibration/xingren(8).jpg",
+        "sha256": "023b8751ee353aaa328f4673189a6ded0b77fd502c582b397bea4af33bcea8d3"
+      },
+      {
+        "image": "/calibration/xingren(9).jpg",
+        "sha256": "96df0e7bb620bebf5c6cff6fedb55813adcde92fd02386dd595625b306445c97"
+      },
+      {
+        "image": "/calibration/zixingche(1).jpg",
+        "sha256": "01c153c7fc254d6b6e1d36cca57f5c0df6599d7688d9bb5442a7be9331104745"
+      },
+      {
+        "image": "/calibration/zixingche(10).jpg",
+        "sha256": "e63a354c9030d2bef740ce06bbc7b9c27307b97349ee2d1d86a823396fffa25e"
+      },
+      {
+        "image": "/calibration/zixingche(2).jpg",
+        "sha256": "86a0f2bf52c025355aafac1673bd52c05b0713201d78d4f23f8637238dc71c92"
+      },
+      {
+        "image": "/calibration/zixingche(3).jpg",
+        "sha256": "152248086691b63430dacc8aa747f1bd74ec3daa7d46d998f46ed596d101bb79"
+      },
+      {
+        "image": "/calibration/zixingche(4).jpg",
+        "sha256": "c03982a22e68b9fa9ab0cb94c208a7bd24f2f376f81410171784010bc4cac9d2"
+      },
+      {
+        "image": "/calibration/zixingche(5).jpg",
+        "sha256": "8a19e4ecd512f816078c0722d0c4ee1c0b0785c884c65bdeaad26ed6432ec613"
+      },
+      {
+        "image": "/calibration/zixingche(6).jpg",
+        "sha256": "cc1ea20d991563f50a831a6a28f036c7dd6bc489dd64303ceb45f144810d753c"
+      },
+      {
+        "image": "/calibration/zixingche(7).jpg",
+        "sha256": "210ea6c99b24b6b69d9fafc3f134935a2ddd3b90d5d425f5cf170695f09b5c01"
+      },
+      {
+        "image": "/calibration/zixingche(8).jpg",
+        "sha256": "8a449217341293f9af4a2ceec429f34a35feb767dcfe9aa634258047b4eb1c68"
+      },
+      {
+        "image": "/calibration/zixingche(9).jpg",
+        "sha256": "9959a71c351a8c7b7823ba6b9b2f9c4a61540a4c024008410b1510f8c54ea0d8"
+      }
+    ]
+  },
+  "preprocessing_comparison": {
+    "matched_images": 105,
+    "max_abs_difference_to_reference_npz": 0.0
+  },
+  "output": "/tmp/mlops-nnn-known/work/best.om",
+  "output_size_bytes": 51830627,
+  "output_sha256": "68b259ec91f2dc080ee55e979cfd815ef6a1c8e21cf8f17d144181a35a51211d",
+  "int8_weighted_ops": 126,
+  "fp16_weighted_ops": 6,
+  "ops": [
+    {
+      "name": "/stem/stem1/conv/Conv/stem/stem1/act/Relu",
+      "inputs": [
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stem/stem2a/conv/Conv/stem/stem2a/act/Relu",
+      "inputs": [
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stem/stem2b/conv/Conv/stem/stem2b/act/Relu",
+      "inputs": [
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stem/stem3/conv/Conv/stem/stem3/act/Relu",
+      "inputs": [
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stem/stem4/conv/Conv/stem/stem4/act/Relu/stages/stages.0/blocks/blocks.0/layers.0/conv/Conv.quant",
+      "inputs": [
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/layers.0/conv/Conv/stages/stages.0/blocks/blocks.0/layers.0/conv/Conv.dequant/stages/stages.0/blocks/blocks.0/layers.0/act/Relu/stages/stages.0/blocks/blocks.0/layers.1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/layers.1/conv/Conv/stages/stages.0/blocks/blocks.0/layers.1/conv/Conv.dequant/stages/stages.0/blocks/blocks.0/layers.1/act/Relu/stages/stages.0/blocks/blocks.0/layers.2/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/layers.2/conv/Conv/stages/stages.0/blocks/blocks.0/layers.2/conv/Conv.dequant/stages/stages.0/blocks/blocks.0/layers.2/act/Relu/stages/stages.0/blocks/blocks.0/layers.3/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/layers.3/conv/Conv/stages/stages.0/blocks/blocks.0/layers.3/conv/Conv.dequant/stages/stages.0/blocks/blocks.0/layers.3/act/Relu/stages/stages.0/blocks/blocks.0/layers.4/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/layers.4/conv/Conv/stages/stages.0/blocks/blocks.0/layers.4/conv/Conv.dequant/stages/stages.0/blocks/blocks.0/layers.4/act/Relu/stages/stages.0/blocks/blocks.0/layers.5/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/layers.5/conv/Conv/stages/stages.0/blocks/blocks.0/layers.5/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/aggregation/aggregation.0/conv/Convrequant_/stages/stages.0/blocks/blocks.0/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.0/blocks/blocks.0/aggregation/aggregation.1/conv/Convrequant_/stages/stages.0/blocks/blocks.0/aggregation/aggregation.1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/downsample/conv/Conv/stages/stages.1/downsample/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/layers.0/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/layers.0/conv/Conv/stages/stages.1/blocks/blocks.0/layers.0/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/layers.0/act/Relu/stages/stages.1/blocks/blocks.0/layers.1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/layers.1/conv/Conv/stages/stages.1/blocks/blocks.0/layers.1/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/layers.1/act/Relu/stages/stages.1/blocks/blocks.0/layers.2/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/layers.2/conv/Conv/stages/stages.1/blocks/blocks.0/layers.2/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/layers.2/act/Relu/stages/stages.1/blocks/blocks.0/layers.3/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/layers.3/conv/Conv/stages/stages.1/blocks/blocks.0/layers.3/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/layers.3/act/Relu/stages/stages.1/blocks/blocks.0/layers.4/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/layers.4/conv/Conv/stages/stages.1/blocks/blocks.0/layers.4/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/layers.4/act/Relu/stages/stages.1/blocks/blocks.0/layers.5/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/layers.5/conv/Conv/stages/stages.1/blocks/blocks.0/layers.5/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/aggregation/aggregation.0/conv/Convrequant_/stages/stages.1/blocks/blocks.0/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.0/aggregation/aggregation.1/conv/Conv/stages/stages.1/blocks/blocks.0/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.1/blocks/blocks.0/aggregation/aggregation.1/act/Relu",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/layers.0/conv/Conv/stages/stages.1/blocks/blocks.1/layers.0/conv/Conv.dequant/stages/stages.1/blocks/blocks.1/layers.0/act/Relu/stages/stages.1/blocks/blocks.1/layers.1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/layers.1/conv/Conv/stages/stages.1/blocks/blocks.1/layers.1/conv/Conv.dequant/stages/stages.1/blocks/blocks.1/layers.1/act/Relu/stages/stages.1/blocks/blocks.1/layers.2/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/layers.2/conv/Conv/stages/stages.1/blocks/blocks.1/layers.2/conv/Conv.dequant/stages/stages.1/blocks/blocks.1/layers.2/act/Relu/stages/stages.1/blocks/blocks.1/layers.3/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/layers.3/conv/Conv/stages/stages.1/blocks/blocks.1/layers.3/conv/Conv.dequant/stages/stages.1/blocks/blocks.1/layers.3/act/Relu/stages/stages.1/blocks/blocks.1/layers.4/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/layers.4/conv/Conv/stages/stages.1/blocks/blocks.1/layers.4/conv/Conv.dequant/stages/stages.1/blocks/blocks.1/layers.4/act/Relu/stages/stages.1/blocks/blocks.1/layers.5/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/layers.5/conv/Conv/stages/stages.1/blocks/blocks.1/layers.5/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/aggregation/aggregation.0/conv/Convrequant_/stages/stages.1/blocks/blocks.1/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.1/blocks/blocks.1/aggregation/aggregation.1/conv/Conv/stages/stages.1/blocks/blocks.1/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.1/blocks/blocks.1/Add/stages/stages.2/downsample/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/downsample/conv/Conv/stages/stages.2/downsample/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/layers.0/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.0/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.0/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.0/conv2/conv/Conv/stages/stages.2/blocks/blocks.0/layers.0/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/layers.0/conv2/act/Relu/stages/stages.2/blocks/blocks.0/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.1/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.0/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.1/conv2/conv/Conv/stages/stages.2/blocks/blocks.0/layers.1/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/layers.1/conv2/act/Relu/stages/stages.2/blocks/blocks.0/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.2/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.0/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.2/conv2/conv/Conv/stages/stages.2/blocks/blocks.0/layers.2/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/layers.2/conv2/act/Relu/stages/stages.2/blocks/blocks.0/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.3/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.0/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.3/conv2/conv/Conv/stages/stages.2/blocks/blocks.0/layers.3/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/layers.3/conv2/act/Relu/stages/stages.2/blocks/blocks.0/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.4/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.0/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.4/conv2/conv/Conv/stages/stages.2/blocks/blocks.0/layers.4/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/layers.4/conv2/act/Relu/stages/stages.2/blocks/blocks.0/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.5/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.0/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/layers.5/conv2/conv/Conv/stages/stages.2/blocks/blocks.0/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/aggregation/aggregation.0/conv/Convrequant_/stages/stages.2/blocks/blocks.0/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.0/aggregation/aggregation.1/conv/Conv/stages/stages.2/blocks/blocks.0/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.2/blocks/blocks.0/aggregation/aggregation.1/act/Relu",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.0/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.1/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.0/conv2/conv/Conv/stages/stages.2/blocks/blocks.1/layers.0/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.1/layers.0/conv2/act/Relu/stages/stages.2/blocks/blocks.1/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.1/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.1/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.1/conv2/conv/Conv/stages/stages.2/blocks/blocks.1/layers.1/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.1/layers.1/conv2/act/Relu/stages/stages.2/blocks/blocks.1/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.2/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.1/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.2/conv2/conv/Conv/stages/stages.2/blocks/blocks.1/layers.2/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.1/layers.2/conv2/act/Relu/stages/stages.2/blocks/blocks.1/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.3/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.1/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.3/conv2/conv/Conv/stages/stages.2/blocks/blocks.1/layers.3/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.1/layers.3/conv2/act/Relu/stages/stages.2/blocks/blocks.1/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.4/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.1/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.4/conv2/conv/Conv/stages/stages.2/blocks/blocks.1/layers.4/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.1/layers.4/conv2/act/Relu/stages/stages.2/blocks/blocks.1/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.5/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.1/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/layers.5/conv2/conv/Conv/stages/stages.2/blocks/blocks.1/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/aggregation/aggregation.0/conv/Convrequant_/stages/stages.2/blocks/blocks.1/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.1/aggregation/aggregation.1/conv/Conv/stages/stages.2/blocks/blocks.1/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.2/blocks/blocks.1/Add",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.0/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.2/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.0/conv2/conv/Conv/stages/stages.2/blocks/blocks.2/layers.0/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.2/layers.0/conv2/act/Relu/stages/stages.2/blocks/blocks.2/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.1/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.2/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.1/conv2/conv/Conv/stages/stages.2/blocks/blocks.2/layers.1/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.2/layers.1/conv2/act/Relu/stages/stages.2/blocks/blocks.2/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.2/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.2/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.2/conv2/conv/Conv/stages/stages.2/blocks/blocks.2/layers.2/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.2/layers.2/conv2/act/Relu/stages/stages.2/blocks/blocks.2/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.3/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.2/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.3/conv2/conv/Conv/stages/stages.2/blocks/blocks.2/layers.3/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.2/layers.3/conv2/act/Relu/stages/stages.2/blocks/blocks.2/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.4/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.2/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.4/conv2/conv/Conv/stages/stages.2/blocks/blocks.2/layers.4/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.2/layers.4/conv2/act/Relu/stages/stages.2/blocks/blocks.2/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.5/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.2/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/layers.5/conv2/conv/Conv/stages/stages.2/blocks/blocks.2/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/aggregation/aggregation.0/conv/Convrequant_/stages/stages.2/blocks/blocks.2/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.2/aggregation/aggregation.1/conv/Conv/stages/stages.2/blocks/blocks.2/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.2/blocks/blocks.2/Add",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.0/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.3/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.0/conv2/conv/Conv/stages/stages.2/blocks/blocks.3/layers.0/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.3/layers.0/conv2/act/Relu/stages/stages.2/blocks/blocks.3/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.1/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.3/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.1/conv2/conv/Conv/stages/stages.2/blocks/blocks.3/layers.1/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.3/layers.1/conv2/act/Relu/stages/stages.2/blocks/blocks.3/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.2/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.3/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.2/conv2/conv/Conv/stages/stages.2/blocks/blocks.3/layers.2/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.3/layers.2/conv2/act/Relu/stages/stages.2/blocks/blocks.3/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.3/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.3/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.3/conv2/conv/Conv/stages/stages.2/blocks/blocks.3/layers.3/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.3/layers.3/conv2/act/Relu/stages/stages.2/blocks/blocks.3/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.4/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.3/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.4/conv2/conv/Conv/stages/stages.2/blocks/blocks.3/layers.4/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.3/layers.4/conv2/act/Relu/stages/stages.2/blocks/blocks.3/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.5/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.3/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/layers.5/conv2/conv/Conv/stages/stages.2/blocks/blocks.3/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/aggregation/aggregation.0/conv/Convrequant_/stages/stages.2/blocks/blocks.3/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.3/aggregation/aggregation.1/conv/Conv/stages/stages.2/blocks/blocks.3/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.2/blocks/blocks.3/Add",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.0/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.4/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.0/conv2/conv/Conv/stages/stages.2/blocks/blocks.4/layers.0/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.4/layers.0/conv2/act/Relu/stages/stages.2/blocks/blocks.4/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.1/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.4/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.1/conv2/conv/Conv/stages/stages.2/blocks/blocks.4/layers.1/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.4/layers.1/conv2/act/Relu/stages/stages.2/blocks/blocks.4/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.2/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.4/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.2/conv2/conv/Conv/stages/stages.2/blocks/blocks.4/layers.2/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.4/layers.2/conv2/act/Relu/stages/stages.2/blocks/blocks.4/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.3/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.4/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.3/conv2/conv/Conv/stages/stages.2/blocks/blocks.4/layers.3/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.4/layers.3/conv2/act/Relu/stages/stages.2/blocks/blocks.4/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.4/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.4/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.4/conv2/conv/Conv/stages/stages.2/blocks/blocks.4/layers.4/conv2/conv/Conv.dequant/stages/stages.2/blocks/blocks.4/layers.4/conv2/act/Relu/stages/stages.2/blocks/blocks.4/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.5/conv1/conv/Convrequant_/stages/stages.2/blocks/blocks.4/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/layers.5/conv2/conv/Conv/stages/stages.2/blocks/blocks.4/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/aggregation/aggregation.0/conv/Convrequant_/stages/stages.2/blocks/blocks.4/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.2/blocks/blocks.4/aggregation/aggregation.1/conv/Conv/stages/stages.2/blocks/blocks.4/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.2/blocks/blocks.4/Add/stages/stages.3/downsample/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/downsample/conv/Conv/stages/stages.3/downsample/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/layers.0/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.0/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.0/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.0/conv2/conv/Conv/stages/stages.3/blocks/blocks.0/layers.0/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/layers.0/conv2/act/Relu/stages/stages.3/blocks/blocks.0/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.1/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.0/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.1/conv2/conv/Conv/stages/stages.3/blocks/blocks.0/layers.1/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/layers.1/conv2/act/Relu/stages/stages.3/blocks/blocks.0/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.2/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.0/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.2/conv2/conv/Conv/stages/stages.3/blocks/blocks.0/layers.2/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/layers.2/conv2/act/Relu/stages/stages.3/blocks/blocks.0/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.3/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.0/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.3/conv2/conv/Conv/stages/stages.3/blocks/blocks.0/layers.3/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/layers.3/conv2/act/Relu/stages/stages.3/blocks/blocks.0/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.4/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.0/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.4/conv2/conv/Conv/stages/stages.3/blocks/blocks.0/layers.4/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/layers.4/conv2/act/Relu/stages/stages.3/blocks/blocks.0/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.5/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.0/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/layers.5/conv2/conv/Conv/stages/stages.3/blocks/blocks.0/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/aggregation/aggregation.0/conv/Convrequant_/stages/stages.3/blocks/blocks.0/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.0/aggregation/aggregation.1/conv/Conv/stages/stages.3/blocks/blocks.0/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.3/blocks/blocks.0/aggregation/aggregation.1/act/Relu",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.0/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.1/layers.0/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.0/conv2/conv/Conv/stages/stages.3/blocks/blocks.1/layers.0/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.1/layers.0/conv2/act/Relu/stages/stages.3/blocks/blocks.1/layers.1/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.1/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.1/layers.1/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.1/conv2/conv/Conv/stages/stages.3/blocks/blocks.1/layers.1/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.1/layers.1/conv2/act/Relu/stages/stages.3/blocks/blocks.1/layers.2/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.2/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.1/layers.2/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.2/conv2/conv/Conv/stages/stages.3/blocks/blocks.1/layers.2/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.1/layers.2/conv2/act/Relu/stages/stages.3/blocks/blocks.1/layers.3/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.3/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.1/layers.3/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.3/conv2/conv/Conv/stages/stages.3/blocks/blocks.1/layers.3/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.1/layers.3/conv2/act/Relu/stages/stages.3/blocks/blocks.1/layers.4/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.4/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.1/layers.4/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.4/conv2/conv/Conv/stages/stages.3/blocks/blocks.1/layers.4/conv2/conv/Conv.dequant/stages/stages.3/blocks/blocks.1/layers.4/conv2/act/Relu/stages/stages.3/blocks/blocks.1/layers.5/conv1/conv/Conv.quant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.5/conv1/conv/Convrequant_/stages/stages.3/blocks/blocks.1/layers.5/conv1/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/layers.5/conv2/conv/Conv/stages/stages.3/blocks/blocks.1/layers.5/conv2/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/aggregation/aggregation.0/conv/Convrequant_/stages/stages.3/blocks/blocks.1/aggregation/aggregation.0/conv/Conv.dequant",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64"
+      ]
+    },
+    {
+      "name": "/stages/stages.3/blocks/blocks.1/aggregation/aggregation.1/conv/Conv/stages/stages.3/blocks/blocks.1/aggregation/aggregation.1/conv/Conv.dequant/stages/stages.3/blocks/blocks.1/Add",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        "DT_UINT64",
+        "DT_FLOAT16"
+      ]
+    },
+    {
+      "name": "/head/last_conv/last_conv.0/Conv",
+      "inputs": [
+        "DT_INT8",
+        "DT_INT8",
+        "DT_INT32",
+        null
+      ]
+    },
+    {
+      "name": "/head/fc/Gemm",
+      "inputs": [
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        "DT_FLOAT16",
+        null
+      ]
+    }
+  ],
+  "board_accuracy_validated": false,
+  "log": "/tmp/mlops-nnn-known/validation.log"
+}

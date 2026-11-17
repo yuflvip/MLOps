@@ -116,3 +116,40 @@ def test_regenerate_image_list_scans_current_images(tmp_path: Path) -> None:
         ).splitlines() == [str(image_path)]
     finally:
         session.close()
+
+
+def test_relative_storage_and_relocation_refreshes_image_list(tmp_path):
+    import shutil
+    from app.infrastructure.db.models import QuantizationDatasetModel
+    service, session = _build_service(tmp_path)
+    try:
+        dataset = service.create_dataset(name="move", directory_name="move", description=None)
+        service.upload_image(dataset["id"], filename="a.jpg", content=b"image")
+        row = session.get(QuantizationDatasetModel, dataset["id"])
+        assert row.storage_path == "move"
+        old = Path(dataset["storage_path"])
+        new_root = tmp_path / "new" / "quantization"
+        shutil.copytree(old, new_root / "move")
+        # Legacy absolute record and both copies present: current root must win.
+        row.storage_path = str(old)
+        session.commit()
+        moved = QuantizationDatasetService(QuantizationDatasetRepository(session), storage_root=new_root, max_image_size_mb=1)
+        assert moved.get_dataset(row.id)["storage_path"] == str(new_root / "move")
+        image_list = moved.resolve_image_list(row.id)
+        assert image_list.read_text().splitlines() == [str(new_root / "move/images/a.jpg")]
+        moved.upload_image(row.id, filename="b.jpg", content=b"new")
+        assert not (old / "images/b.jpg").exists()
+    finally:
+        session.close()
+
+
+def test_dataset_directory_cannot_escape_root(tmp_path):
+    from app.infrastructure.quantization_paths import resolve_dataset_directory
+    root = tmp_path / "quantization"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (root / "escape").symlink_to(outside, target_is_directory=True)
+    for value in ("../outside", "escape", str(outside)):
+        with pytest.raises(ValueError):
+            resolve_dataset_directory(value, root)

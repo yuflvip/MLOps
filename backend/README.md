@@ -228,3 +228,49 @@ RK3588 导出抽屉新增“输出格式”：默认保留原始 ONNX 输出；�
 2026-11-12 后续业务验证已完成：直接以 `yolov8n_20261101_exp/weights/best.onnx` 为源，使用 `--profile yolov8` 成功生成 FP16 / INT8，在原有板端 Runtime 1.6.0、驱动 0.7.2 上推理，无需替换系统库。5 张未参与校准的图片上，原 ONNX 有 58 个检测；FP16 的 58 个检测全部匹配，匹配框平均 IoU 0.99424。INT8 用 200 张图片校准后得到 54 个检测，其中 53 个同类别且 IoU≥0.5 的匹配，仍有量化偏差，因此当前优先使用 FP16。上述仅为小样本 ONNX 一致性测试，不是完整验证集 mAP 验收。
 
 验证产物已保存到该实验的 `weights/` 下：`best_rk3588.onnx`、`best_rk3588_fp16.rknn`、`best_rk3588_int8.rknn`、`best_rk3588_postprocess.py`，另有 manifest、validation JSON 和转换日志。原 `best.onnx` 的 SHA256 保持不变。完整记录见仓库 `docs/rknn-business-validation-20261112.json`。
+
+
+## 海思 3403 昇腾 NNN Docker 转换
+
+`onnx_to_hisi3403_ascend_nnn` 仍调用 `scripts/model_conversion/hisi3403/ascend_nnn/export_nnn_om.sh`，参数、页面和输出路径约定不变。脚本改为使用本机镜像 `hisi3403-tools:ubuntu18-20261025-r1` 的 `hisi-tool atc` 入口，宿主机无需 conda。原脚本原样备份为 `export_nnn_om_conda.sh`；本机未安装其 conda 环境，未验证回退。SVP NNN 转换不受此次修改影响。
+
+后端运行用户需要访问 Docker daemon，镜像必须已存在于该 daemon；脚本不会自动拉取镜像。Docker bind mount 要求 daemon 能访问本机模型及临时目录。可通过后端进程环境变量 `HISI3403_DOCKER_IMAGE` 覆盖镜像。配置中的解释器继续为 `/usr/bin/bash`。
+
+每个任务使用独立容器和 `/tmp` 工作目录：模型所在目录与 AIPP 配置只读挂载，容器禁用网络，以宿主机当前 UID/GID 运行，无需设备挂载或 privileged。日志记录镜像 ID、容器名和 ATC 输出；仅编译成功并生成非空 OM 后发布产物。SIGTERM/SIGINT 会移除容器并清理临时目录；后端正常关闭时会发送 SIGTERM。强制 SIGKILL 或主机断电无法执行脚本清理，可通过标签 `mlops.converter=hisi3403-ascend-nnn` 排查遗留容器。
+
+`--dry-run` 只验证输入并打印容器内编译参数，不连接 Docker、不生成 OM。2026-11-15 已使用 HGNET 业务模型实际验证转换成功、错误模型失败不覆盖旧产物，以及编译过程中 SIGTERM 清理容器。记录见 `docs/hisi3403-nnn-docker-validation-20261115.json`。这次验证为编译链路验证，未执行板端精度测试。
+
+
+### 昇腾 NNN 可选 INT8 校准量化
+
+页面选择“昇腾 NNN”后，可在精度模式选择“不量化”或“INT8 量化（AMCT）”；页面默认选中 INT8 量化，仍可手动选择不量化；API/CLI 省略量化参数时继续保持不量化。INT8 必须选择已上传的量化数据集，使用所选量化数据集的全部图片，按文件名排序，不设置页面校准图片上限。HGNET 预处理说明通过“量化数据集”旁的图标点击查看。CLI 保留 `--max-samples` 兼容历史调用，默认 0 表示全部。
+
+后端通过数据集 ID 解析 `storage_path/images`，校验目录位于配置的量化数据根目录内；不接收用户传入的任意目录。宿主机数据目录只读挂载到 `/calibration`，在容器内依次运行 `prepare_calibration.py`、镜像的 `hisi-tool quantize`（AMCT）和 `hisi-tool atc`。无需 692 专用的 `config/` 或 `ref_img_list.txt`。
+
+当前量化支持 HGNET 单输入 float32 NCHW、batch=1、三通道模型，使用 RGB、Pillow 双线性直接拉伸；归一化读取所选 AIPP 的 `min_chn` 和 `var_reci_chn`。AIPP 尺寸必须与 ONNX 输入尺寸一致，不匹配会失败。AMCT 使用归一化后的输入；ATC 保留 AIPP，部署输入仍按原 AIPP 约定，避免重复归一化。AMCT 不支持量化的算子可能保留浮点，INT8 模式不表示所有算子均为 INT8。
+
+CLI 示例（路径替换为实际值）：
+```bash
+bash scripts/model_conversion/hisi3403/ascend_nnn/export_nnn_om.sh \
+  --model /experiment/best.onnx --input_shape images:1,3,224,224 \
+  --quantize true --dataset-dir /datasets/classify_twowheel/images --max-samples 0 \
+  --output /experiment/hisi_atc_output_nnn/best
+```
+
+最终文件仍为实验目录加页面输入的相对路径。校准 NPZ、量化中间 ONNX 和编译产物都在任务独立临时目录内；成功发布 OM 后清理，失败不覆盖旧产物。任务日志包含图片数量、来源 SHA256 和校准进度。旧 conda 备份保持不变。
+
+
+### HGNET PTQ 配置与成功实验对齐（任务 121 修复）
+
+量化入口使用项目 `quantize_amct.py`，按 `/opt/hisi3403/experiments/twowheel_b5_20261114_qat/ptq_worker.py` 已成功流程配置：五个 `/stem/` 卷积及一个 Gemm 保持浮点，其余支持的加权算子 INT8；无法识别该 HGNET 结构时明确失败，不静默改变量化范围。ORT intra/inter-op 为 4/1，OMP/OpenBLAS/MKL 为 4；量化容器采用 8 CPU、48 GiB 内存、2 GiB 共享内存。编译量化 ONNX 时使用 `configs/hgnet_int8_ub_off.cfg` 关闭 UBFusion，规避 B5 INT8 ConcatD 融合编译错误。非量化转换不加该配置。
+
+预处理使用与训练一致的 float32 `(RGB / 255 - mean / 255) / (std / 255)` 运算顺序。完整 105 张图片的输入张量与成功 PTQ 实验保存的 NPZ 逐元素一致。量化仍使用所选数据集全部图片。原先“全层量化＋镜像默认线程＋默认融合”流程未完整复用成功实验配置，任务 121 因此在原生 AMCT 校准发生段错误；限制为单线程可完成校准，但随后仍遇到融合编译失败，不作为正式方案。
+
+按上述成功实验配置，失败任务相同的车辆特殊分类 HGNET B5 模型及完整 105 张图片已重新编译成功，OM 核实为 126 个 INT8、6 个 FP16 加权算子。见 `docs/hisi3403-nnn-task121-fix-20261115.json`。本次未重跑板端精度，不能将两轮车模型的历史准确率视为此车辆特殊分类模型的准确率。
+
+
+量化数据集的 `storage_path` 在数据库中保存相对目录名，运行时按配置中的
+`quantization_dataset.storage_root` 解析；API 仍返回当前机器的实际路径。
+启动迁移会将已有的标准绝对路径转换为目录名。迁移项目时请同时复制量化数据目录，
+并保持其目录名称；导出或读取图片清单时会根据当前图片重新生成 `ref_img_list.txt`。
+转换任务执行前也会重新解析量化数据集路径，避免排队任务继续使用迁移前的路径。

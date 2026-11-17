@@ -11,7 +11,8 @@ from typing import Any
 from sqlalchemy import select
 
 from app.infrastructure.config.settings import ModelConversionSettings
-from app.infrastructure.db.models import ExpModel, ModelConversionModel
+from app.infrastructure.db.models import ExpModel, ModelConversionModel, QuantizationDatasetModel
+from app.infrastructure.quantization_paths import resolve_dataset_directory, images_directory, ensure_image_list
 
 
 class LocalModelConversionScheduler:
@@ -21,10 +22,12 @@ class LocalModelConversionScheduler:
         session_factory,
         settings: ModelConversionSettings,
         log_dir: Path,
+        quantization_storage_root: Path | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._settings = settings
         self._log_dir = log_dir
+        self._quantization_storage_root = quantization_storage_root
         self._semaphore = asyncio.Semaphore(settings.max_concurrency)
         self._tasks: set[asyncio.Task] = set()
         self._scheduled_ids: set[int] = set()
@@ -168,12 +171,16 @@ class LocalModelConversionScheduler:
                 item.error_message = None
                 session.commit()
 
+                params = json.loads(item.params_json or "{}")
+                params = self._refresh_calibration_paths(session, item.converter_code, params)
+                item.params_json = json.dumps(params, ensure_ascii=False)
+                session.commit()
                 command = self._build_command(
                     converter_code=item.converter_code,
                     runtime=runtime,
                     source_path=command_source_path,
                     output_path=process_output_path,
-                    params=json.loads(item.params_json or "{}"),
+                    params=params,
                 )
                 with log_path.open(log_mode) as log_handle:
                     header = (
@@ -247,6 +254,31 @@ class LocalModelConversionScheduler:
                     process_source_path.unlink(missing_ok=True)
                 self._processes.pop(conversion_id, None)
                 session.close()
+
+    def _refresh_calibration_paths(self, session, converter_code, params):
+        root = self._quantization_storage_root
+        if root is None:
+            return params
+        params = dict(params)
+        if converter_code == "onnx_to_novatek692":
+            directory = resolve_dataset_directory(params["model_family"], root)
+            ensure_image_list(directory)
+            params["quant_dir"] = str(directory)
+        elif (converter_code == "onnx_to_hisi3403" or
+              converter_code == "onnx_to_rk3588" and params.get("precision") in ("int8", "hybrid") or
+              converter_code == "onnx_to_hisi3403_ascend_nnn" and params.get("quantize")):
+            dataset = session.get(QuantizationDatasetModel, params.get("quantization_dataset_id"))
+            if dataset is None:
+                raise RuntimeError("量化数据集不存在")
+            directory = resolve_dataset_directory(dataset.storage_path, root)
+            if converter_code == "onnx_to_hisi3403":
+                params["image_list_path"] = str(ensure_image_list(directory))
+            else:
+                images = images_directory(directory)
+                if not images.is_dir():
+                    raise RuntimeError("量化图片目录不存在")
+                params["dataset_dir"] = str(images)
+        return params
 
     def _build_command(
         self,
@@ -415,6 +447,9 @@ class LocalModelConversionScheduler:
             "--enable_small_channel",
             str(params["enable_small_channel"]),
         ]
+        if params.get("quantize"):
+            command.extend(["--quantize", "true", "--dataset-dir", params["dataset_dir"],
+                            "--max-samples", str(params.get("max_samples", 0))])
         if params.get("dry_run"):
             command.append("--dry-run")
         return command

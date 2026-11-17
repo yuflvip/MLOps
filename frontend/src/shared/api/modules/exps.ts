@@ -142,6 +142,7 @@ export interface ModelConversionItem {
     all_batch_quant_together_enable?: number
     softmax_optimize_enable?: number
     dry_run?: boolean
+    quantize?: boolean
     enable_single_stream?: boolean
     enable_small_channel?: number
     end2end?: boolean
@@ -197,6 +198,9 @@ export interface Hisi3403AscendNnnConversionCreatePayload {
   source_file: string
   output_file: string
   params: {
+    quantize?: boolean
+    quantization_dataset_id?: number
+    max_samples?: number
     input_shape: string
     insert_op_conf: 'insert_op_nnn_hgnet.cfg'
     soc_version: string
