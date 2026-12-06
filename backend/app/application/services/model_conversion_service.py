@@ -22,6 +22,10 @@ from app.infrastructure.repositories import (
 
 
 CONVERTER_METADATA = {
+    "onnx_to_ascend310p": {
+        "source_formats": {"onnx"}, "target_platform": "ascend310p",
+        "target_format": "om", "architectures": None,
+    },
     "onnx_to_rk3588": {
         "source_formats": {"onnx"}, "target_platform": "rk3588",
         "target_format": "rknn", "architectures": None,
@@ -158,7 +162,9 @@ class ModelConversionService:
             raise ExpValidationError(
                 "Output file must use the %s extension" % expected_suffix
             )
-        if converter_code == "onnx_to_rk3588":
+        if converter_code == "onnx_to_ascend310p":
+            normalized_params = self._validate_ascend310p_params(params, source_path)
+        elif converter_code == "onnx_to_rk3588":
             normalized_params = self._validate_rknn_params(params)
         elif converter_code == "onnx_to_novatek692":
             normalized_params = self._validate_novatek_params(params, project)
@@ -169,7 +175,7 @@ class ModelConversionService:
         elif converter_code == "onnx_to_hisi3403_ascend_nnn":
             normalized_params = self._validate_ascend_nnn_params(params)
         else:
-            normalized_params = self._validate_hisi3403_params(params)
+            normalized_params = self._validate_hisi3403_params(params, root=root)
         if (
             output_path.exists()
             and not normalized_params["overwrite"]
@@ -400,8 +406,82 @@ class ModelConversionService:
             "overwrite": bool(params.get("overwrite", False)),
         }
 
-    def _validate_hisi3403_params(self, params: Dict[str, Any]) -> Dict[str, Any]:
+    def _validate_ascend310p_params(self, params: Dict[str, Any], source: Path) -> Dict[str, Any]:
+        from app.infrastructure.onnx_metadata import inspect_onnx
+
+        allowed = {"input_shape", "soc_version", "precision_mode_v2", "output_type", "overwrite", "dry_run", "enable_single_stream", "enable_small_channel", "insert_op_conf"}
+        if set(params) - allowed:
+            raise ExpValidationError("Unsupported 310P parameters: " + ", ".join(sorted(set(params) - allowed)))
+        shape = params.get("input_shape", "")
+        if not isinstance(shape, str) or not re.fullmatch(r"[^:,;\s]+:[1-9]\d*,[1-9]\d*,[1-9]\d*,[1-9]\d*", shape.strip()):
+            raise ExpValidationError("310P 输入 Shape 必须为 input_name:n,c,h,w，维度须为正整数")
+        shape = shape.strip()
+        name, dimensions = shape.split(":")
+        dimensions = [int(value) for value in dimensions.split(",")]
+        try:
+            metadata = inspect_onnx(source)
+        except (ValueError, OSError, UnicodeError) as exc:
+            raise ExpValidationError("无法读取 ONNX 输入信息") from exc
+        inputs = metadata["inputs"]
+        if len(inputs) != 1 or inputs[0]["name"] != name or len(inputs[0]["dimensions"]) != 4:
+            raise ExpValidationError("当前 310P 转换仅支持单个四维输入，输入名须与 ONNX 一致")
+        if any(isinstance(actual, int) and actual > 0 and actual != requested
+               for actual, requested in zip(inputs[0]["dimensions"], dimensions)):
+            raise ExpValidationError("输入 Shape 与 ONNX 静态维度不匹配")
+        for location in metadata["external_files"]:
+            external = (source.parent / location).resolve()
+            if not external.is_relative_to(source.parent.resolve()) or not external.is_file():
+                raise ExpValidationError("ONNX 外部权重必须存在于模型所在目录或其子目录")
+        soc = params.get("soc_version", "Ascend310P3")
+        precision = params.get("precision_mode_v2", "mixed_float16")
+        output_type = params.get("output_type", "")
+        if soc not in ("Ascend310P1", "Ascend310P3"):
+            raise ExpValidationError("芯片型号必须为 Ascend310P1 或 Ascend310P3")
+        if precision not in ("fp16", "mixed_float16", "origin"):
+            raise ExpValidationError("precision_mode_v2 必须为 fp16、mixed_float16 或 origin")
+        if output_type not in ("", "FP32", "FP16"):
+            raise ExpValidationError("output_type 必须为保持原类型、FP32 或 FP16")
+        insert_op_conf = params.get("insert_op_conf", "none")
+        if insert_op_conf not in ("none", "insert_op_yolo.cfg", "insert_op_hgnet.cfg"):
+            raise ExpValidationError("请选择 configs 目录中的受支持 AIPP 配置文件")
+        if insert_op_conf != "none":
+            if dimensions[:2] != [1, 3]:
+                raise ExpValidationError("当前 AIPP 仅支持 batch=1、三通道输入")
+            runtime = self._settings.converters["onnx_to_ascend310p"]
+            config_file = Path(runtime.script_path).parent / "configs" / insert_op_conf
+            if not config_file.is_file():
+                raise ExpValidationError("AIPP 配置文件不存在: " + insert_op_conf)
+            text = config_file.read_text(encoding="utf-8")
+            requires_size = bool(re.search(r"(?m)^[ \t]*(?:crop|padding)[ \t]*:[ \t]*true\b", text))
+            for key, expected in (("src_image_size_h", dimensions[2]), ("src_image_size_w", dimensions[3])):
+                values = re.findall(r"(?m)^[ \t]*" + key + r"[ \t]*:[ \t]*([^#\r\n]*)(?:#.*)?$", text)
+                if not values and not requires_size:
+                    continue
+                if len(values) != 1 or not re.fullmatch(r"[0-9]+", values[0].strip()):
+                    raise ExpValidationError(insert_op_conf + " 的 " + key + " 须为非负整数；开启 crop/padding 时必须显式填写正尺寸")
+                value = int(values[0])
+                if value == 0 and requires_size:
+                    raise ExpValidationError("AIPP 配置开启 crop/padding 时，" + key + " 不能为 0")
+                if value not in (0, expected):
+                    raise ExpValidationError(insert_op_conf + " 的 " + key + " 与输入 Shape 不一致，请修改或选择正确的配置文件；不会自动改写")
+        single_stream = params.get("enable_single_stream", True)
+        small_channel = params.get("enable_small_channel", 1)
+        if type(single_stream) is not bool:
+            raise ExpValidationError("enable_single_stream must be a boolean")
+        if type(small_channel) is not int or small_channel not in (0, 1):
+            raise ExpValidationError("enable_small_channel 必须为 0 或 1")
+        for key in ("overwrite", "dry_run"):
+            if type(params.get(key, False)) is not bool:
+                raise ExpValidationError(key + " must be a boolean")
+        return dict(input_shape=shape, soc_version=soc, precision_mode_v2=precision,
+                    insert_op_conf=insert_op_conf,
+                    enable_single_stream=single_stream, enable_small_channel=small_channel,
+                    output_type=output_type, overwrite=params.get("overwrite", False),
+                    dry_run=params.get("dry_run", False))
+
+    def _validate_hisi3403_params(self, params: Dict[str, Any], *, root: Path | None = None) -> Dict[str, Any]:
         allowed = {
+            "quantization_method", "gfpq_param_file",
             "quantization_dataset_id",
             "input_shape",
             "insert_op_conf",
@@ -424,39 +504,61 @@ class ModelConversionService:
                 "Unsupported conversion parameters: %s" % ", ".join(sorted(unknown))
             )
 
-        dataset_id = params.get("quantization_dataset_id")
-        if isinstance(dataset_id, bool) or not isinstance(dataset_id, int):
-            raise ExpValidationError("quantization_dataset_id must be an integer")
-        dataset = self._quantization_dataset_repository.get_by_id(dataset_id)
-        if dataset is None:
-            raise ExpValidationError("Quantization dataset was not found")
-        if dataset.image_count <= 0:
-            raise ExpValidationError("量化数据集没有图片，不能执行转换")
-        if self._quantization_storage_root is None:
-            raise ExpValidationError("未配置量化数据根目录")
-        try:
-            image_list_path = ensure_image_list(resolve_dataset_directory(dataset.storage_path, self._quantization_storage_root))
-        except ValueError as exc:
-            raise ExpValidationError(str(exc)) from exc
+        method = params.get("quantization_method", "ptq")
+        if method not in ("ptq", "qat"):
+            raise ExpValidationError("quantization_method 必须为 ptq 或 qat")
+        calibration = {}
+        if method == "qat":
+            if params.get("quantization_dataset_id") is not None:
+                raise ExpValidationError("QAT 使用已有量化参数，不使用校准数据集")
+            record = params.get("gfpq_param_file")
+            if root is None or not isinstance(record, str) or not record.strip():
+                raise ExpValidationError("QAT 必须提供实验目录内的 gfpq_param_file")
+            record_path, relative = self._resolve_path(root, record, must_exist=True)
+            if record_path.suffix.lower() != ".txt" or record_path.stat().st_size == 0:
+                raise ExpValidationError("QAT 量化参数必须为非空 .txt 文件")
+            calibration["gfpq_param_file"] = relative
+        else:
+            if params.get("gfpq_param_file"):
+                raise ExpValidationError("PTQ 不使用 QAT 量化参数文件")
+            dataset_id = params.get("quantization_dataset_id")
+            if isinstance(dataset_id, bool) or not isinstance(dataset_id, int):
+                raise ExpValidationError("quantization_dataset_id must be an integer")
+            dataset = self._quantization_dataset_repository.get_by_id(dataset_id)
+            if dataset is None:
+                raise ExpValidationError("Quantization dataset was not found")
+            if dataset.image_count <= 0:
+                raise ExpValidationError("量化数据集没有图片，不能执行转换")
+            if self._quantization_storage_root is None:
+                raise ExpValidationError("未配置量化数据根目录")
+            try:
+                image_list_path = ensure_image_list(resolve_dataset_directory(dataset.storage_path, self._quantization_storage_root))
+            except ValueError as exc:
+                raise ExpValidationError(str(exc)) from exc
+            calibration.update(quantization_dataset_id=dataset.id,
+                               quantization_dataset_name=dataset.name,
+                               image_list_path=str(image_list_path.resolve()))
 
         input_shape = self._optional_text(
             params.get("input_shape"), name="input_shape", max_length=255
         )
         if input_shape and not re.fullmatch(
-            r"[^:,\s]+:\d+,\d+,\d+,\d+", input_shape
+            r"[^:,;\s]+:[1-9]\d*,[1-9]\d*,[1-9]\d*,[1-9]\d*", input_shape
         ):
             raise ExpValidationError(
                 "input_shape must use input_name:n,c,h,w format"
             )
 
-        insert_op_conf = str(params.get("insert_op_conf", "insert_op.cfg")).strip()
-        if insert_op_conf not in {"insert_op.cfg", "insert_op_hgnet.cfg"}:
+        insert_op_conf = str(params.get("insert_op_conf", "none" if method == "qat" else "insert_op.cfg")).strip()
+        if insert_op_conf not in {"insert_op.cfg", "insert_op_hgnet.cfg", "none"} or (method == "ptq" and insert_op_conf == "none"):
             raise ExpValidationError("insert_op_conf is not supported")
 
+        compile_mode = str(params.get("compile_mode", "6"))
+        if compile_mode not in {"0", "1", "6"}:
+            raise ExpValidationError("compile_mode 必须为 0、1 或 6（默认）")
         return {
-            "quantization_dataset_id": dataset.id,
-            "quantization_dataset_name": dataset.name,
-            "image_list_path": str(image_list_path.resolve()),
+            "quantization_method": method,
+            **calibration,
             "input_shape": input_shape,
             "insert_op_conf": insert_op_conf,
             "soc_version": self._required_text(
@@ -464,11 +566,7 @@ class ModelConversionService:
                 name="soc_version",
                 max_length=64,
             ),
-            "compile_mode": self._required_text(
-                params.get("compile_mode", "6"),
-                name="compile_mode",
-                max_length=32,
-            ),
+            "compile_mode": compile_mode,
             "output_type": self._optional_text(
                 params.get("output_type", "FP32"),
                 name="output_type",

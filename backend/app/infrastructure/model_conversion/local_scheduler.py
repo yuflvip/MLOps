@@ -141,6 +141,7 @@ class LocalModelConversionScheduler:
                     shutil.copy2(source_path, command_source_path)
 
                 if item.converter_code in {
+                    "onnx_to_ascend310p",
                     "onnx_to_rk3588",
                     "onnx_to_novatek692",
                     "onnx_to_hisi3403",
@@ -153,6 +154,8 @@ class LocalModelConversionScheduler:
                     )
                     if item.converter_code == "onnx_to_novatek692":
                         log_suffix = "novatek692-%s" % item.id
+                    if item.converter_code == "onnx_to_ascend310p":
+                        log_suffix = "ascend310p-%s" % item.id
                     if item.converter_code == "onnx_to_rk3588":
                         log_suffix = "rk3588-%s" % item.id
                     log_path = output_path.with_name(
@@ -175,12 +178,19 @@ class LocalModelConversionScheduler:
                 params = self._refresh_calibration_paths(session, item.converter_code, params)
                 item.params_json = json.dumps(params, ensure_ascii=False)
                 session.commit()
+                command_params = dict(params)
+                if item.converter_code == "onnx_to_hisi3403" and params.get("quantization_method") == "qat":
+                    relative = Path(params["gfpq_param_file"])
+                    record = (root / relative).resolve()
+                    if relative.is_absolute() or not record.is_relative_to(root) or not record.is_file():
+                        raise RuntimeError("QAT 量化参数文件不存在或超出实验目录")
+                    command_params["gfpq_param_file"] = str(record)
                 command = self._build_command(
                     converter_code=item.converter_code,
                     runtime=runtime,
                     source_path=command_source_path,
                     output_path=process_output_path,
-                    params=params,
+                    params=command_params,
                 )
                 with log_path.open(log_mode) as log_handle:
                     header = (
@@ -264,7 +274,7 @@ class LocalModelConversionScheduler:
             directory = resolve_dataset_directory(params["model_family"], root)
             ensure_image_list(directory)
             params["quant_dir"] = str(directory)
-        elif (converter_code == "onnx_to_hisi3403" or
+        elif (converter_code == "onnx_to_hisi3403" and params.get("quantization_method", "ptq") == "ptq" or
               converter_code == "onnx_to_rk3588" and params.get("precision") in ("int8", "hybrid") or
               converter_code == "onnx_to_hisi3403_ascend_nnn" and params.get("quantize")):
             dataset = session.get(QuantizationDatasetModel, params.get("quantization_dataset_id"))
@@ -289,6 +299,33 @@ class LocalModelConversionScheduler:
         output_path: Path,
         params: dict[str, Any],
     ) -> list[str]:
+        if converter_code == "onnx_to_ascend310p":
+            command = [runtime.python_path, runtime.script_path,
+                       "--model", str(source_path), "--output", str(output_path.with_suffix("")),
+                       "--image", runtime.docker_image]
+            for key in ("input_shape", "soc_version", "precision_mode_v2"):
+                command.extend(["--" + key, params[key]])
+            config_name = params.get("insert_op_conf")
+            if config_name is None:
+                # Explicitly reject incompatible legacy channel overrides; never rewrite a config.
+                profile = params.get("aipp_profile", "none")
+                config_name = {"none": "none", "yolo": "insert_op_yolo.cfg", "hgnet": "insert_op_hgnet.cfg"}.get(profile)
+                if profile != "none" and params.get("aipp_input_order", "bgr") != "bgr":
+                    raise RuntimeError("旧任务指定了 RGB 通道，请在页面重新选择实际配置文件")
+            if config_name not in ("none", "insert_op_yolo.cfg", "insert_op_hgnet.cfg"):
+                raise RuntimeError("不支持的 310P AIPP 配置文件")
+            if config_name != "none":
+                config = Path(runtime.script_path).parent / "configs" / config_name
+                if not config.is_file():
+                    raise RuntimeError("AIPP 配置文件不存在: " + config_name)
+                command.extend(["--insert_op_conf", str(config)])
+            command.extend(["--enable_single_stream", str(params.get("enable_single_stream", True)).lower(),
+                            "--enable_small_channel", str(params.get("enable_small_channel", 1))])
+            if params.get("output_type"):
+                command.extend(["--output_type", params["output_type"]])
+            if params.get("dry_run"):
+                command.append("--dry-run")
+            return command
         if converter_code == "onnx_to_rk3588":
             command = [runtime.python_path, "-u", runtime.script_path,
                        "--onnx", str(source_path), "--output", str(output_path),
@@ -371,13 +408,16 @@ class LocalModelConversionScheduler:
     def _build_hisi3403_command(
         self, *, runtime, source_path: Path, output_path: Path, params: dict[str, Any]
     ) -> list[str]:
-        image_list_path = Path(str(params["image_list_path"]))
-        if not image_list_path.is_file():
-            raise RuntimeError("Quantization image list was not found")
-        insert_op_conf = Path(runtime.script_path).parent / "configs" / str(
-            params["insert_op_conf"]
-        )
-        if not insert_op_conf.is_file():
+        method = params.get("quantization_method", "ptq")
+        if method not in {"ptq", "qat"}:
+            raise RuntimeError("不支持的 SVP 量化方式")
+        input_option = "--gfpq_param_file" if method == "qat" else "--image_list"
+        input_path = Path(params["gfpq_param_file" if method == "qat" else "image_list_path"])
+        if not input_path.is_file():
+            raise RuntimeError("SVP 量化输入文件不存在")
+        config_name = params["insert_op_conf"]
+        insert_op_conf = "none" if config_name == "none" else str(Path(runtime.script_path).parent / "configs" / config_name)
+        if insert_op_conf != "none" and not Path(insert_op_conf).is_file():
             raise RuntimeError("AIPP config file was not found")
 
         command = [
@@ -385,8 +425,10 @@ class LocalModelConversionScheduler:
             runtime.script_path,
             "--model",
             str(source_path),
-            "--image_list",
-            str(image_list_path),
+            "--quantization_method",
+            method,
+            input_option,
+            str(input_path),
             "--insert_op_conf",
             str(insert_op_conf),
             "--output",

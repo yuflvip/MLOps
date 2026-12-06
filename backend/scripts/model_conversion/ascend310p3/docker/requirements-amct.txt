@@ -1,0 +1,9 @@
+# Versions added to the original 310p container; other dependencies come from the pinned CANN base.
+onnx==1.18.0
+onnxruntime==1.20.0
+coloredlogs==15.0.1
+humanfriendly==10.0
+flatbuffers==25.12.19
+packaging==26.3
+protobuf==7.36.2
+typing_extensions==4.16.0

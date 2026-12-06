@@ -4,7 +4,7 @@
       <div class="source-platform-row">
       <el-form-item label="源模型"><el-input :model-value="sourceFile" readonly /></el-form-item>
       <el-form-item label="端侧平台">
-        <el-select v-model="platform" :disabled="building || previewing" @change="invalidatePlatform">
+        <el-select v-model="platform" :disabled="building || previewing" @change="resetName">
           <el-option v-for="value in packagePlatforms" :key="value" :label="value" :value="value" />
         </el-select>
       </el-form-item>
@@ -74,7 +74,6 @@ watch(visible, (value) => {
   void loadPreview()
 }, { immediate: true })
 function input(): PackageInput { return { exp_id: props.expId, source_file: props.sourceFile, platform: platform.value, package_name: packageName.value.trim() || undefined, runtime: platform.value === '3403' ? runtime.value || undefined : undefined } }
-function invalidatePlatform() { preview.value = undefined; packageName.value = '' }
 function resetName() { packageName.value = ''; preview.value = undefined; loadPreview() }
 async function loadPreview() {
   const requestId = ++previewRequestId

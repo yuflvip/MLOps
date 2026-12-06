@@ -105,6 +105,9 @@ export interface ModelConversionItem {
   status: ModelConversionStatus
   params: {
     profile?: 'generic' | 'yolov8'
+    precision_mode_v2?: 'fp16' | 'mixed_float16' | 'origin'
+    aipp_profile?: 'none' | 'yolo' | 'hgnet'
+    aipp_input_order?: 'bgr' | 'rgb'
     precision?: 'fp16' | 'int8' | 'hybrid'
     mean?: number[]
     std?: number[]
@@ -170,14 +173,33 @@ export interface OnnxConversionCreatePayload {
   }
 }
 
+export interface Ascend310pConversionCreatePayload {
+  converter_code: 'onnx_to_ascend310p'
+  source_file: string
+  output_file: string
+  params: {
+    input_shape: string
+    soc_version: 'Ascend310P1' | 'Ascend310P3'
+    precision_mode_v2: 'fp16' | 'mixed_float16'
+    insert_op_conf: 'none' | 'insert_op_yolo.cfg' | 'insert_op_hgnet.cfg'
+    enable_single_stream: boolean
+    enable_small_channel: 0 | 1
+    output_type: '' | 'FP32' | 'FP16'
+    overwrite: boolean
+    dry_run?: boolean
+  }
+}
+
 export interface Hisi3403ConversionCreatePayload {
   converter_code: 'onnx_to_hisi3403'
   source_file: string
   output_file: string
   params: {
-    quantization_dataset_id: number
+    quantization_method?: 'ptq' | 'qat'
+    gfpq_param_file?: string
+    quantization_dataset_id?: number
     input_shape: string
-    insert_op_conf: 'insert_op.cfg' | 'insert_op_hgnet.cfg'
+    insert_op_conf: 'insert_op.cfg' | 'insert_op_hgnet.cfg' | 'none'
     soc_version: string
     compile_mode: string
     output_type: string
@@ -246,6 +268,7 @@ export interface RknnConversionCreatePayload {
 }
 
 export type ModelConversionCreatePayload =
+  | Ascend310pConversionCreatePayload
   | RknnConversionCreatePayload
   | Novatek692ConversionCreatePayload
   | OnnxConversionCreatePayload

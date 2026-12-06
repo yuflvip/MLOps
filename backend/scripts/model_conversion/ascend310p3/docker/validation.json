@@ -1,0 +1,26 @@
+{
+  "versions": {
+    "amct_onnx": "0.24.1",
+    "onnx": "1.18.0",
+    "onnxruntime": "1.20.0",
+    "numpy": "2.5.4",
+    "protobuf": "7.36.2",
+    "custom_op_sha256": "186fe9ef7d147610d809386503a578f3b5366a00516917977f3071c77cd4464f",
+    "custom_op_load": "passed"
+  },
+  "scope": "Synthetic conversion smoke test; no board or business accuracy validation",
+  "fake_quant_finite": true,
+  "amct": "passed",
+  "atc": "passed",
+  "source_unchanged": true,
+  "calibration_batches": 4,
+  "om_bytes": 41908,
+  "om_sha256": "ab154beb1832512a0a78dd9e191fc0fb42d22839f0aee0f9053b8c10cb832877",
+  "image": "ascend310p-tools:cann9.2.1-amct0.24.1-r1",
+  "image_id": "sha256:d4b149e837e25230d3852cf716d12701e0ec6f9605c919e9c40b9ae9aa928fb3",
+  "network": "none",
+  "device_mounts": false,
+  "only_output_bind_mount": true,
+  "build_network": "none",
+  "original_container_state": "exited"
+}

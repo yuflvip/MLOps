@@ -5,20 +5,20 @@
             "match_times": "1"
         },
         "ConcatCToNOptimizeFusionPass": {
-            "effect_times": "6",
-            "match_times": "7"
+            "effect_times": "11",
+            "match_times": "11"
         },
         "ConvConcatFusionPass": {
             "effect_times": "0",
-            "match_times": "7"
+            "match_times": "11"
         },
         "ConvToFullyConnectionFusionPass": {
             "effect_times": "1",
-            "match_times": "61"
+            "match_times": "131"
         },
         "ConvWeightCompressFusionPass": {
             "effect_times": "0",
-            "match_times": "62"
+            "match_times": "132"
         },
         "Globalavgpoolpass": {
             "effect_times": "1",
@@ -28,63 +28,51 @@
             "effect_times": "0",
             "match_times": "1"
         },
-        "MulAddFusionPass": {
-            "effect_times": "0",
-            "match_times": "42"
-        },
-        "MulSquareFusionPass": {
-            "effect_times": "0",
-            "match_times": "42"
-        },
         "RefreshInt64ToInt32FusionPass": {
             "effect_times": "1",
             "match_times": "1"
         },
         "SplitConvConcatFusionPass": {
             "effect_times": "0",
-            "match_times": "7"
+            "match_times": "11"
         },
         "StrideHoistingPass": {
             "effect_times": "0",
-            "match_times": "41"
+            "match_times": "85"
         },
         "TransdataCastFusionPass": {
             "effect_times": "0",
-            "match_times": "68"
+            "match_times": "135"
         },
         "TransposedUpdateFusionPass": {
-            "effect_times": "19",
-            "match_times": "19"
+            "effect_times": "45",
+            "match_times": "45"
         },
         "V200NotRequantFusionPass": {
             "effect_times": "0",
-            "match_times": "44"
+            "match_times": "6"
         },
         "ZConcatDFusionPass": {
             "effect_times": "0",
-            "match_times": "7"
+            "match_times": "11"
         },
         "ZZConcatDNotaskFusionPass": {
             "effect_times": "0",
-            "match_times": "7"
+            "match_times": "11"
         }
     },
     "session_and_graph_id": "0_0",
     "ub_fusion": {
-        "AutomaticUbFusion": {
-            "effect_times": "1",
-            "match_times": "1"
-        },
         "TbeAippCommonFusionPass": {
             "effect_times": "1",
             "match_times": "1"
         },
         "TbeCommonRules0FusionPass": {
-            "effect_times": "40",
-            "match_times": "40"
+            "effect_times": "84",
+            "match_times": "84"
         },
         "TbeFullyconnectionElemwiseDequantFusionPass": {
-            "effect_times": "0",
+            "effect_times": "1",
             "match_times": "1"
         }
     }

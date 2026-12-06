@@ -48,7 +48,7 @@ const defaults = () => ({ output_file: '', chip: 690, op_mode: 2, bit_mode: 1,
 const form = reactive(defaults())
 const selectFields = [
   { key: 'bit_mode', label: '--bit-mode', options: [
-    { value: 1, label: '1 - 8w8a' }, { value: 2, label: '2 - 16a16w' }, { value: 3, label: '3 - 8w16a' },
+    { value: 1, label: '1 - 8a8w' }, { value: 2, label: '2 - 16a16w' }, { value: 3, label: '3 - 8w16a' },
   ] },
   { key: 'op_mode', label: '--op-mode', options: [
     { value: 0, label: '0 - 线性调试' }, { value: 2, label: '2 - 线性模式' }, { value: 3, label: '3 - 图模式' },

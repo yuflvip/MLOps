@@ -4,6 +4,7 @@ import type { PaginatedData } from '@/shared/types'
 export interface QuantizationDatasetItem {
   id: number
   name: string
+  directory_name: string
   storage_path: string
   image_list_path: string
   image_count: number
@@ -27,6 +28,7 @@ export interface QuantizationDatasetCreateForm {
 
 export interface QuantizationDatasetUpdateForm {
   name: string
+  directory_name?: string
   description?: string | null
 }
 

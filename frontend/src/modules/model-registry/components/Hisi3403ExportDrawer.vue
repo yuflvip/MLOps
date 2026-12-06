@@ -24,6 +24,19 @@
           <el-option label="昇腾 NNN" value="ascend_nnn" />
         </el-select>
       </el-form-item>
+      <el-form-item v-if="form.conversion_type === 'svp_nnn'" label="量化方式">
+        <el-select v-model="form.quantization_method">
+          <el-option label="PTQ（普通 ONNX + 校准图片）" value="ptq" />
+          <el-option label="QAT（已训练的 SVP AMCT 部署模型）" value="qat" />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-if="form.conversion_type === 'svp_nnn' && form.quantization_method === 'qat'"
+        label="QAT 量化参数文件" prop="gfpq_param_file">
+        <div class="shape-field">
+          <el-input v-model="form.gfpq_param_file" placeholder="实验目录内路径，例如 weights/model_quant_param_record.txt" />
+          <p class="shape-hint">源文件请选择 SVP AMCT 导出的 deploy_model.onnx，参数文件须与模型配套。此处编译已有 QAT 产物，不执行训练或重新校准。</p>
+        </div>
+      </el-form-item>
       <el-form-item v-if="form.conversion_type === 'ascend_nnn'" label="精度模式">
         <el-select v-model="form.quantize">
           <el-option label="不量化" :value="false" />
@@ -31,7 +44,7 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        v-if="form.conversion_type === 'svp_nnn' || form.quantize"
+        v-if="needsDataset"
         label="量化数据集"
         prop="quantization_dataset_id"
       >
@@ -76,6 +89,7 @@
       <el-form-item label="AIPP配置（--insert_op_conf）">
         <el-select v-model="form.insert_op_conf" style="width: 100%">
           <template v-if="form.conversion_type === 'svp_nnn'">
+            <el-option v-if="form.quantization_method === 'qat'" label="不插入 AIPP（预处理后的模型输入）" value="none" />
             <el-option label="insert_op.cfg（YOLO）" value="insert_op.cfg" />
             <el-option label="insert_op_hgnet.cfg（HGNet）" value="insert_op_hgnet.cfg" />
           </template>
@@ -91,13 +105,17 @@
         <el-form-item label="芯片版本（--soc_version）" prop="soc_version">
           <el-input v-model="form.soc_version" />
         </el-form-item>
-        <el-form-item label="编译模式（--compile_mode）" prop="compile_mode">
-          <el-input v-model="form.compile_mode" />
+        <el-form-item v-if="form.quantization_method === 'ptq'" label="编译精度" prop="compile_mode">
+          <el-select v-model="form.compile_mode">
+            <el-option label="6（原转换默认模式）" value="6" />
+            <el-option label="INT8" value="0" />
+            <el-option label="INT16" value="1" />
+          </el-select>
         </el-form-item>
         <el-form-item label="输出类型（--output_type）">
           <el-input v-model="form.output_type" clearable />
         </el-form-item>
-        <el-form-item label="量化模式（--quant_mode）" prop="quant_mode">
+        <el-form-item v-if="form.quantization_method === 'ptq'" label="量化模式（--quant_mode）" prop="quant_mode">
           <el-select v-model="form.quant_mode" style="width: 100%">
             <el-option label="0（速度优先）" value="0" />
             <el-option label="1（精度优先）" value="1" />
@@ -106,25 +124,25 @@
         <el-form-item label="在线模型类型（--online_model_type）" prop="online_model_type">
           <el-input v-model="form.online_model_type" />
         </el-form-item>
-        <el-form-item label="权重量化分通道（--weight_quant_per_channel）">
+        <el-form-item v-if="form.quantization_method === 'ptq'" label="权重量化分通道（--weight_quant_per_channel）">
           <el-select v-model="form.weight_quant_per_channel" style="width: 100%">
             <el-option label="1（启用）" :value="1" />
             <el-option label="0（禁用）" :value="0" />
           </el-select>
         </el-form-item>
-        <el-form-item label="矩阵乘分通道（--matmul_per_channel_enable）">
+        <el-form-item v-if="form.quantization_method === 'ptq'" label="矩阵乘分通道（--matmul_per_channel_enable）">
           <el-select v-model="form.matmul_per_channel_enable" style="width: 100%">
             <el-option label="1（启用）" :value="1" />
             <el-option label="0（禁用）" :value="0" />
           </el-select>
         </el-form-item>
-        <el-form-item label="批次联合量化（--all_batch_quant_together_enable）">
+        <el-form-item v-if="form.quantization_method === 'ptq'" label="批次联合量化（--all_batch_quant_together_enable）">
           <el-select v-model="form.all_batch_quant_together_enable" style="width: 100%">
             <el-option label="1（启用）" :value="1" />
             <el-option label="0（禁用）" :value="0" />
           </el-select>
         </el-form-item>
-        <el-form-item label="Softmax优化（--softmax_optimize_enable）">
+        <el-form-item v-if="form.quantization_method === 'ptq'" label="Softmax优化（--softmax_optimize_enable）">
           <el-select v-model="form.softmax_optimize_enable" style="width: 100%">
             <el-option label="1（启用）" :value="1" />
             <el-option label="0（禁用）" :value="0" />
@@ -137,6 +155,7 @@
         label="高精度层（--high_precision_layer）"
       >
         <el-input
+          :disabled="form.quantization_method === 'qat'"
           v-model="form.high_precision_layer"
           clearable
           placeholder="选填，例如 /model.22/Concat_5"
@@ -190,7 +209,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import {
   ElMessage,
@@ -232,8 +251,11 @@ const form = reactive({
   output_file: '',
   quantization_dataset_id: undefined as number | undefined,
   quantize: true,
+  quantization_method: 'ptq' as 'ptq' | 'qat',
+  gfpq_param_file: '',
   input_shape: '',
   insert_op_conf: 'insert_op.cfg' as
+    | 'none'
     | 'insert_op.cfg'
     | 'insert_op_hgnet.cfg'
     | 'insert_op_nnn_hgnet.cfg',
@@ -253,14 +275,36 @@ const form = reactive({
   overwrite: true,
 })
 
+const needsDataset = computed(() => form.conversion_type === 'svp_nnn'
+  ? form.quantization_method === 'ptq' : form.quantize)
+
+watch(() => form.quantization_method, method => {
+  if (method === 'qat') {
+    form.gfpq_param_file = props.artifact?.relative_path.replace(/_deploy_model\.onnx$/i, '_quant_param_record.txt') || ''
+    if (form.gfpq_param_file === props.artifact?.relative_path) form.gfpq_param_file = ''
+    form.insert_op_conf = 'none'
+  } else {
+    form.insert_op_conf = props.modelArchitecture?.toLowerCase().includes('hgnet') ? 'insert_op_hgnet.cfg' : 'insert_op.cfg'
+  }
+  formRef.value?.clearValidate()
+})
+
 const rules: FormRules<typeof form> = {
+  gfpq_param_file: [{
+    validator: (_rule, value: string, callback) => {
+      if (form.conversion_type === 'svp_nnn' && form.quantization_method === 'qat'
+        && (!value.trim() || value.startsWith('/') || value.split('/').includes('..') || !value.endsWith('.txt'))) {
+        callback(new Error('请填写实验目录内的量化参数 .txt 相对路径'))
+      } else callback()
+    }, trigger: 'blur',
+  }],
   conversion_type: [
     { required: true, message: '请选择转换类型', trigger: 'change' },
   ],
   quantization_dataset_id: [
     {
       validator: (_rule, value, callback) => {
-        if ((form.conversion_type === 'svp_nnn' || form.quantize) && value == null) {
+        if (needsDataset.value && value == null) {
           callback(new Error('请选择量化数据集'))
           return
         }
@@ -349,6 +393,8 @@ function resetForm() {
   form.output_file = `hisi_atc_output_svp_nnn/${modelName}`
   form.quantization_dataset_id = undefined
   form.quantize = true
+  form.quantization_method = 'ptq'
+  form.gfpq_param_file = ''
   form.input_shape = ''
   shapeNotice.value = ''
   shapeRequiresManual.value = false
@@ -388,6 +434,7 @@ watch(
         ? 'insert_op_hgnet.cfg'
         : 'insert_op.cfg'
       form.soc_version = 'SS928V100'
+      if (form.quantization_method === 'qat') form.insert_op_conf = 'none'
     }
     formRef.value?.clearValidate()
   },
@@ -397,7 +444,7 @@ async function handleSubmit() {
   if (!props.artifact || !formRef.value || shapeLoading.value) return
   await formRef.value.validate()
   if (
-    form.conversion_type === 'svp_nnn'
+    needsDataset.value
     && form.quantization_dataset_id == null
   ) return
   if (form.dry_run) {
@@ -409,11 +456,11 @@ async function handleSubmit() {
     item => item.id === form.quantization_dataset_id,
   )
   const typeLabel = form.conversion_type === 'svp_nnn'
-    ? '海思 SVP_NNN'
+    ? `海思 SVP_NNN ${form.quantization_method.toUpperCase()}`
     : '昇腾 NNN'
   try {
     await ElMessageBox.confirm(
-      `确认开始转换海思3403吗？转换类型：${typeLabel}；源文件：${props.artifact.relative_path}；目标文件：${form.output_file.trim()}；量化数据集：${form.conversion_type === 'svp_nnn' || form.quantize ? dataset?.name || '-' : '不量化'}；覆盖同名文件：${form.overwrite ? '是' : '否'}`,
+      `确认开始转换海思3403吗？转换类型：${typeLabel}；源文件：${props.artifact.relative_path}；目标文件：${form.output_file.trim()}；量化数据集：${needsDataset.value ? dataset?.name || '-' : '无需校准数据集'}；覆盖同名文件：${form.overwrite ? '是' : '否'}`,
       '海思3403转换确认',
       {
         type: 'warning',
@@ -432,9 +479,12 @@ async function handleSubmit() {
         source_file: props.artifact.relative_path,
         output_file: form.output_file.trim(),
         params: {
-          quantization_dataset_id: form.quantization_dataset_id!,
+          quantization_method: form.quantization_method,
+          ...(form.quantization_method === 'ptq'
+            ? { quantization_dataset_id: form.quantization_dataset_id! }
+            : { gfpq_param_file: form.gfpq_param_file.trim() }),
           input_shape: form.input_shape.trim(),
-          insert_op_conf: form.insert_op_conf as 'insert_op.cfg' | 'insert_op_hgnet.cfg',
+          insert_op_conf: form.insert_op_conf as 'insert_op.cfg' | 'insert_op_hgnet.cfg' | 'none',
           soc_version: form.soc_version.trim(),
           compile_mode: form.compile_mode.trim(),
           output_type: form.output_type.trim(),
@@ -503,49 +553,28 @@ function buildCommandPreview() {
       shellQuote(`${dataset?.storage_path.replace(/\/+$/, '') || ''}/images`))
     return args.join(' ')
   }
-  const atcArgs = [
-    '--framework=5',
-    `--model=${shellQuote(sourcePath)}`,
-    `--input_shape=${shellQuote(form.input_shape.trim())}`,
-    `--insert_op_conf=${shellQuote(`${scriptRoot}/configs/${form.insert_op_conf}`)}`,
-    `--output=${shellQuote(outputPath)}`,
+  const args = [
+    'bash', shellQuote(`${scriptRoot}/export_svpnnn_om.sh`),
+    '--model', shellQuote(sourcePath), '--input_shape', shellQuote(form.input_shape.trim()),
+    '--quantization_method', form.quantization_method,
+    '--insert_op_conf', shellQuote(form.insert_op_conf === 'none' ? 'none' : `${scriptRoot}/configs/${form.insert_op_conf}`),
+    '--output', shellQuote(outputPath), '--soc_version', shellQuote(form.soc_version.trim()),
+    '--online_model_type', shellQuote(form.online_model_type.trim()),
   ]
-  const environmentLines = ['source /usr/local/Ascend/ascend-toolkit/svp_latest/x86_64-linux/script/setenv.sh']
-  if (isSvp) {
-    atcArgs.push(
-      `--image_list=${shellQuote(dataset?.image_list_path || '')}`,
-      `--soc_version=${shellQuote(form.soc_version.trim())}`,
-      `--compile_mode=${shellQuote(form.compile_mode.trim())}`,
-      `--quant_mode=${shellQuote(form.quant_mode)}`,
-      `--online_model_type=${shellQuote(form.online_model_type.trim())}`,
-      `--weight_quant_per_channel=${form.weight_quant_per_channel}`,
-      `--matmul_per_channel_enable=${form.matmul_per_channel_enable}`,
-      `--all_batch_quant_together_enable=${form.all_batch_quant_together_enable}`,
-      `--softmax_optimize_enable=${form.softmax_optimize_enable}`,
-    )
-    if (form.output_type.trim()) {
-      atcArgs.push(`--output_type=${shellQuote(form.output_type.trim())}`)
-    }
-    if (form.high_precision_layer.trim()) {
-      atcArgs.push(
-        `--high_precision_layer=${shellQuote(form.high_precision_layer.trim())}`,
-      )
-    }
+  if (form.quantization_method === 'qat') {
+    args.push('--gfpq_param_file', shellQuote(`${expRoot}/${form.gfpq_param_file.trim()}`))
   } else {
-    atcArgs.push(
-      `--enable_single_stream=${String(form.enable_single_stream)}`,
-      `--enable_small_channel=${String(form.enable_small_channel)}`,
-      `--soc_version=${shellQuote(form.soc_version.trim())}`,
-    )
+    args.push('--image_list', shellQuote(dataset?.image_list_path || ''),
+      '--compile_mode', shellQuote(form.compile_mode), '--quant_mode', shellQuote(form.quant_mode),
+      '--weight_quant_per_channel', String(form.weight_quant_per_channel),
+      '--matmul_per_channel_enable', String(form.matmul_per_channel_enable),
+      '--all_batch_quant_together_enable', String(form.all_batch_quant_together_enable),
+      '--softmax_optimize_enable', String(form.softmax_optimize_enable))
+    if (form.high_precision_layer.trim()) args.push('--high_precision_layer', shellQuote(form.high_precision_layer.trim()))
   }
-  return [
-    ...environmentLines,
-    '',
-    'atc \\',
-    ...atcArgs.map((arg, index) => (
-      `  ${arg}${index < atcArgs.length - 1 ? ' \\' : ''}`
-    )),
-  ].join('\n')
+  args.push('--output_type', shellQuote(form.output_type.trim()))
+  return args.join(' ')
+
 }
 </script>
 

@@ -30,7 +30,7 @@ usage() {
   --image NAME          默认 ${IMAGE}
   --chip VALUE          默认 ${CHIP}（692 模型沿用已验证的芯片参数）
   --op-mode VALUE       默认 ${OP_MODE}
-  --bit-mode VALUE      默认 ${BIT_MODE} 1-8w8a/2-16a16w/3-8w16a/4-16W8A
+  --bit-mode VALUE      默认 ${BIT_MODE} 1-8a8w/2-16a16w/3-8w16a/4-16W8A
   --quan-scheme VALUE   默认 ${QUAN_SCHEME} 0-按张量/1-权重按通道/2-权重和激活均按通道/3-通道+SmoothQuant
   --use-onnx [BOOL]     默认 ${USE_ONNX}；可传 true/false 或 1/0
   --stripe-perfmode N   默认 ${STRIPE_PERFMODE}

@@ -232,7 +232,7 @@ RK3588 导出抽屉新增“输出格式”：默认保留原始 ONNX 输出；�
 
 ## 海思 3403 昇腾 NNN Docker 转换
 
-`onnx_to_hisi3403_ascend_nnn` 仍调用 `scripts/model_conversion/hisi3403/ascend_nnn/export_nnn_om.sh`，参数、页面和输出路径约定不变。脚本改为使用本机镜像 `hisi3403-tools:ubuntu18-20261025-r1` 的 `hisi-tool atc` 入口，宿主机无需 conda。原脚本原样备份为 `export_nnn_om_conda.sh`；本机未安装其 conda 环境，未验证回退。SVP NNN 转换不受此次修改影响。
+`onnx_to_hisi3403_ascend_nnn` 仍调用 `scripts/model_conversion/hisi3403/ascend_nnn/export_nnn_om.sh`，参数、页面和输出路径约定不变。脚本改为使用本机镜像 `hisi3403-nnn-tools:5.20-cpu-gpu-r1` 的 `hisi-tool atc` 入口，宿主机无需 conda。原脚本原样备份为 `export_nnn_om_conda.sh`；本机未安装其 conda 环境，未验证回退。SVP NNN 转换不受此次修改影响。
 
 后端运行用户需要访问 Docker daemon，镜像必须已存在于该 daemon；脚本不会自动拉取镜像。Docker bind mount 要求 daemon 能访问本机模型及临时目录。可通过后端进程环境变量 `HISI3403_DOCKER_IMAGE` 覆盖镜像。配置中的解释器继续为 `/usr/bin/bash`。
 
@@ -274,3 +274,76 @@ bash scripts/model_conversion/hisi3403/ascend_nnn/export_nnn_om.sh \
 启动迁移会将已有的标准绝对路径转换为目录名。迁移项目时请同时复制量化数据目录，
 并保持其目录名称；导出或读取图片清单时会根据当前图片重新生成 `ref_img_list.txt`。
 转换任务执行前也会重新解析量化数据集路径，避免排队任务继续使用迁移前的路径。
+
+## 海思 3403 SVP Docker PTQ / QAT
+
+SVP 入口仍为 `scripts/model_conversion/hisi3403/svp_nnn/export_svpnnn_om.sh`，现使用本机镜像 `hisi3403-svp-tools:6.10-b600-cpu-gpu-r1`（SVP ATC 6.10.t01spc030b600、AMCT PyTorch 1.1.10.9）。后端用户需有 Docker 访问权限；环境变量 `HISI3403_SVP_DOCKER_IMAGE` 可覆盖镜像。不自动拉取镜像，不依赖宿主机 Conda、ONNX 或 ATC。
+
+页面“海思 SVP_NNN”新增量化方式：
+
+- **PTQ**：普通浮点 ONNX + 校准数据集 + AIPP，由 SVP ATC 校准和编译。默认保持原转换的 `compile_mode=6` 并原样传递；也可选工具帮助中列出的 `0`（INT8）和 `1`（INT16）。Docker ATC 已实测接受 `6` 并生成 OM，不将其自动映射成 `0`，不假定二者等价。未传 `quantization_method` 的旧请求保持 PTQ。
+- **QAT**：选择同版本 SVP AMCT 导出的 `*_deploy_model.onnx`，填写配套 `*_quant_param_record.txt` 在实验目录内的相对路径。无需校准数据集，参数通过 `--gfpq_param_file` 交给 ATC。不传 PTQ 校准/精度覆盖参数，不重新量化或训练。普通浮点、fake-quant、NNN AMCT 及任意第三方 Q/DQ ONNX 不能当成配套 SVP QAT 产物。
+
+QAT 默认不插入 AIPP，板端须提供与训练一致的预处理后输入；如需要图片输入，可明确选择与训练预处理一致的 YOLO/HGNET AIPP。图片 PTQ 必须使用 AIPP。移除了 b600 不识别的旧 `aipp_mode` 字段，其余通道顺序和归一化参数不变。
+
+API 新参数为 `quantization_method: "ptq" | "qat"`、`gfpq_param_file: "weights/model_quant_param_record.txt"`。QAT 参数路径保存为相对路径，创建任务和执行时均校验不得越出实验目录，无需数据库迁移。
+
+```bash
+# 在 backend 目录运行；校准图片须位于列表所在目录内（可在子目录）。
+bash scripts/model_conversion/hisi3403/svp_nnn/export_svpnnn_om.sh \
+  --model /experiment/weights/best.onnx --image_list /datasets/example/ref_img_list.txt \
+  --input_shape images:1,3,224,224 \
+  --insert_op_conf scripts/model_conversion/hisi3403/svp_nnn/configs/insert_op_hgnet.cfg \
+  --output /experiment/output/model_ptq
+
+bash scripts/model_conversion/hisi3403/svp_nnn/export_svpnnn_om.sh \
+  --quantization_method qat --model /experiment/weights/model_deploy_model.onnx \
+  --gfpq_param_file /experiment/weights/model_quant_param_record.txt \
+  --insert_op_conf none --output /experiment/output/model_qat
+```
+
+模型、参数和校准数据只读挂载；校准列表在临时目录内改写成容器路径，不修改原始列表。图片路径不能包含空白，Docker 挂载路径不能包含逗号。容器内读取实际 ONNX 输入名和形状；动态输入须显式填写形状。
+
+每个任务独立容器及临时目录，禁用网络，使用调用用户 UID/GID，限制 8 CPU/2 GiB shm，不设置 `--memory` 或 `--memory-swap`，内存由宿主机管理，不挂载 GPU、不使用特权模式。仅成功生成非空 OM 后原子替换目标；失败或 SIGTERM/SIGINT 清理容器及临时目录，保留旧 OM。`--dry-run` 只检查主机参数并预览命令，不连接 Docker，模型内容在实际执行时校验。
+
+已用镜像的小型浮点模型和合成图片验证 PTQ，并用已完成 AMCT QAT 的配套模型及参数验证 QAT 编译。这是工具链验收，未做业务模型精度和板端性能测试。本次仅切换 SVP；昇腾 NNN 镜像配置另行处理。
+
+## 昇腾 310P 模型导出
+
+实验详情 → 模型产物 → ONNX 行“导出模型” → “昇腾 310P”。自动读取模型实际输入名与形状；动态维度需填写具体正整数。当前支持单个四维 NCHW 浮点输入，默认目标 `Ascend310P3`，也可选择 `Ascend310P1`；部署前确认实际芯片及运行端版本。
+
+首版为普通浮点编译，无需校准数据集。页面支持 `--precision_mode_v2=mixed_float16|fp16`，默认 `mixed_float16`（已实际编译验证），不显示 `origin`（当前 310P3 FP32 Conv 样例不支持）；输出数据类型独立选择保持原模型、FP32 或 FP16。保留原 ONNX 输出结构；AIPP 可选不插入、YOLO 和 HGNetV2。默认不插入，避免已有部署流程或模型内预处理被重复执行；检测解码和 NMS 仍由部署端处理。页面可预览命令，预览不创建任务。单流优化 `--enable_single_stream=true` 和小通道优化 `--enable_small_channel=1` 默认启用，可分别关闭。
+
+后端转换器为 `onnx_to_ascend310p`，沿用实验转换 API、队列、状态、日志和产物列表。默认输出 `ascend310p_output/best.om`，需要明确勾选才能覆盖已有文件。日志保存在输出目录，包含任务 ID、镜像 ID、源模型 SHA256 和实际 ATC 参数。
+
+使用 `scripts/model_conversion/ascend310p3/export_om.sh`，镜像从 `model_conversion.converters.onnx_to_ascend310p.docker_image` 读取，当前为 `ascend310p-tools:cann9.2.1-amct0.24.1-r1`。镜像准备与验收见该目录下的 `docker/README.md`。无需修改数据库结构。
+
+每个任务使用独立 Docker 容器、临时目录和调用用户 UID/GID；输入只读，网络禁用，不挂载 NPU/GPU，不设置内存上限。支持模型同目录及子目录的外部权重，拒绝越出挂载目录的引用。失败或取消会清理容器及临时文件，成功生成非空 OM 后发布，不覆盖源 ONNX。
+
+CLI 示例（从 backend 目录执行）：
+
+```bash
+bash scripts/model_conversion/ascend310p3/export_om.sh \
+  --model /experiment/weights/best.onnx --input_shape images:1,3,640,640 \
+  --soc_version Ascend310P3 --precision_mode_v2 fp16 \
+  --output /experiment/ascend310p_output/best
+```
+
+实际小模型已通过新导出脚本在 Docker 内生成 OM。业务精度和目标 310P 实机加载仍需单独验收；当前页面未开放 INT8 PTQ/QAT。
+
+
+310P 页面通过 `insert_op_conf` 直接选择配置文件：`none`、`insert_op_yolo.cfg`、`insert_op_hgnet.cfg`。两个文件维护在 `scripts/model_conversion/ascend310p3/configs/`。后端只接受这些文件名，CLI 支持 `--insert_op_conf /path/to/file.cfg`。选中的文件作为单个只读挂载直接交给 ATC，例如 `--insert_op_conf=/config/insert_op_yolo.cfg`。
+
+不生成临时 AIPP 配置、不更新文件宽高、不覆盖 R/B 通道交换或归一化参数。310P 的 YOLO、HGNetV2 配置均不固定宽高，关闭 crop/padding 后由 ATC 采用模型输入 Shape 的尺寸。自定义配置中宽高省略或为 0 时同样采用模型尺寸；显式填写非零尺寸时仍须与输入 Shape 一致，开启 crop/padding 时不得省略尺寸或填 0。均采用 RGB888_U8 输入格式并启用 R/B 交换，即部署端提供 BGR uint8 HWC 图片，AIPP 输出 RGB。省略尺寸不代表动态分辨率或自动缩放。具体行为始终以文件内容为准，页面不再单独提供通道覆盖选项。
+
+- `insert_op_yolo.cfg`：默认 `RGB / 255`；部署端仍完成与训练一致的 letterbox/缩放。
+- `insert_op_hgnet.cfg`：默认 `(RGB - [123.675,116.28,103.53]) / [58.395,57.12,57.375]`。仅适用于采用该归一化的模型，部署端先完成缩放/裁剪。
+- 不插入：部署端按原 ONNX 输入约定准备预处理后的 NCHW 浮点张量。
+
+开启 AIPP 时，仅支持 batch=1、三通道。输入为已解码、已处理到目标尺寸的 uint8 HWC 像素，不是 JPEG/PNG 文件或 NCHW 浮点张量；不要重复归一化。模型内已包含预处理时应选择不插入。AIPP 不承担这里的缩放、letterbox、裁剪或后处理。业务模型精度需另行实机验证。
+
+### 310P 混合精度与 ONNX Opset
+
+页面、API 和 CLI 新任务默认 `mixed_float16`，可在页面选择纯 FP16；API 保留旧的 origin 参数兼容性。混合精度不等于 INT8 量化，不需要校准图片。
+
+任务 160 失败原因为 Opset 20 的 Conv/Sigmoid 等算子没有 ATC 解析插件，与精度模式无关。同一 best.pt 重新导出 Opset 17 后再验证。重新导出应使用新文件名并保留原 ONNX，不能直接修改 opset_import 的版本号。导出 ONNX 页面保留全局默认行为，并增加 310P Opset 17 提示，避免影响其他平台。

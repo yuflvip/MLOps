@@ -1,0 +1,227 @@
+{
+    "session_and_graph_id_0_0": {
+        "graph_fusion": {
+            "ARefreshCubeC0FusionPass": {
+                "effect_times": "0",
+                "match_times": "132"
+            },
+            "AscendQuantTransDataFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "BatchMatMul2MulFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "BatchMatMulFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "ConcatQuantFusionPass": {
+                "effect_times": "7",
+                "match_times": "10"
+            },
+            "ConcatTileFusionPass": {
+                "effect_times": "0",
+                "match_times": "11"
+            },
+            "ConstToAttrPass": {
+                "effect_times": "1",
+                "match_times": "1"
+            },
+            "Conv2DFixPipeToExtendConv2DFusionPass": {
+                "effect_times": "0",
+                "match_times": "130"
+            },
+            "Conv2DQuantProcessFusionPass": {
+                "effect_times": "131",
+                "match_times": "131"
+            },
+            "Conv2dToConv2dV2FusionPass": {
+                "effect_times": "0",
+                "match_times": "130"
+            },
+            "ConvConcatFusionPass": {
+                "effect_times": "1",
+                "match_times": "11"
+            },
+            "ConvFormatRefreshFusionPass": {
+                "effect_times": "0",
+                "match_times": "130"
+            },
+            "ConvToFullyConnectionFusionPass": {
+                "effect_times": "1",
+                "match_times": "131"
+            },
+            "ConvWeightCompressFusionPass": {
+                "effect_times": "0",
+                "match_times": "132"
+            },
+            "DealQuantScalePass": {
+                "effect_times": "0",
+                "match_times": "119"
+            },
+            "FIXPIPEAPREQUANTFUSIONPASS": {
+                "effect_times": "0",
+                "match_times": "132"
+            },
+            "FIXPIPEARELUQUANTFUSIONPASS": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "FIXPIPEFUSIONPASS": {
+                "effect_times": "0",
+                "match_times": "132"
+            },
+            "FixPipeAbilityProcessPass": {
+                "effect_times": "132",
+                "match_times": "132"
+            },
+            "Globalavgpoolpass": {
+                "effect_times": "1",
+                "match_times": "1"
+            },
+            "MatMulAlignInputsFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "MatMulToMatmulV3FusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "MatMulTransposeWeightFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "MatMulUnsqueezeSqueezeFusionPass": {
+                "effect_times": "0",
+                "match_times": "2"
+            },
+            "MatMulV2FusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "MatmulQuantToFixpipeFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "MatmulV2QuantProcessFusionPass": {
+                "effect_times": "1",
+                "match_times": "1"
+            },
+            "PadConv2dFusionPass": {
+                "effect_times": "1",
+                "match_times": "0"
+            },
+            "PadV3FusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "RemoveCastFusionPass": {
+                "effect_times": "0",
+                "match_times": "5"
+            },
+            "SameInputConv2dPass": {
+                "effect_times": "0",
+                "match_times": "57"
+            },
+            "SplitConvConcatFusionPass": {
+                "effect_times": "0",
+                "match_times": "11"
+            },
+            "StrideHoistingPass": {
+                "effect_times": "0",
+                "match_times": "5"
+            },
+            "TfMergeWeightQuantFusionPass": {
+                "effect_times": "1",
+                "match_times": "1"
+            },
+            "TransdataCastFusionPass": {
+                "effect_times": "0",
+                "match_times": "266"
+            },
+            "TransdataFz2FzgFusionPass": {
+                "effect_times": "0",
+                "match_times": "3"
+            },
+            "TransdataFzg2FzFusionPass": {
+                "effect_times": "0",
+                "match_times": "3"
+            },
+            "V100RequantFusionPass": {
+                "effect_times": "0",
+                "match_times": "260"
+            },
+            "V200NotRequantFusionPass": {
+                "effect_times": "152",
+                "match_times": "158"
+            },
+            "V200RequantFusionPass": {
+                "effect_times": "54",
+                "match_times": "206"
+            },
+            "ZConcatDFusionPass": {
+                "effect_times": "0",
+                "match_times": "11"
+            },
+            "ZQuantBiasOptimizeSwitchFusionPass": {
+                "effect_times": "0",
+                "match_times": "130"
+            },
+            "ZZMatMulTOQBMMV3FusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "ZZMatMulToMatmulV3FusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "ZZMatmulNd2nzTransdataFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            },
+            "ZZZBatchMatMulFusionPass": {
+                "effect_times": "0",
+                "match_times": "1"
+            }
+        },
+        "ub_fusion": {
+            "TbeAippCommonFusionPass": {
+                "effect_times": "1",
+                "match_times": "1",
+                "repository_hit_times": "0"
+            },
+            "TbeConv2DAddMulQuantPass": {
+                "effect_times": "3",
+                "match_times": "3",
+                "repository_hit_times": "0"
+            },
+            "TbeConvCommonRules0FusionPass": {
+                "effect_times": "18",
+                "match_times": "18",
+                "repository_hit_times": "0"
+            },
+            "TbeConvCommonRules2FusionPass": {
+                "effect_times": "54",
+                "match_times": "54",
+                "repository_hit_times": "0"
+            },
+            "TbeConvRequantFusionPass": {
+                "effect_times": "54",
+                "match_times": "54",
+                "repository_hit_times": "0"
+            },
+            "TbeFullyconnectionElemwiseDequantFusionPass": {
+                "effect_times": "2",
+                "match_times": "2",
+                "repository_hit_times": "0"
+            },
+            "TbePool2dQuantFusionPass": {
+                "effect_times": "1",
+                "match_times": "1",
+                "repository_hit_times": "0"
+            }
+        }
+    }
+}

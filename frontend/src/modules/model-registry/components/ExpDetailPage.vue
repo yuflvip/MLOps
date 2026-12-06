@@ -81,6 +81,7 @@
                   </el-button>
                   <template #dropdown>
                     <el-dropdown-menu>
+                      <el-dropdown-item command="ascend310p">昇腾 310P</el-dropdown-item>
                       <el-dropdown-item command="hisi3403">海思3403</el-dropdown-item>
                       <el-dropdown-item command="novatek692">联咏692</el-dropdown-item>
                       <el-dropdown-item command="rk3588">RK3588</el-dropdown-item>
@@ -154,7 +155,7 @@
           <el-table-column label="操作" width="170" fixed="right">
             <template #default="{ row }">
               <el-button
-                v-if="['onnx_to_hisi3403', 'onnx_to_hisi3403_ascend_nnn', 'onnx_to_novatek692', 'onnx_to_rk3588'].includes(row.converter_code)"
+                v-if="['onnx_to_ascend310p', 'onnx_to_hisi3403', 'onnx_to_hisi3403_ascend_nnn', 'onnx_to_novatek692', 'onnx_to_rk3588'].includes(row.converter_code)"
                 link
                 type="primary"
                 size="small"
@@ -275,6 +276,7 @@
       v-model="exportVisible"
       :exp-id="exp.id"
       :artifact="exportArtifact"
+      :training-finished-at="exp.training_finished_at"
       :model-architecture="project?.model_architecture"
       @submitted="handleConversionSubmitted"
     />
@@ -296,6 +298,9 @@
       :model-family="project?.project"
       @submitted="handleConversionSubmitted"
     />
+    <Ascend310pExportDrawer v-if="exp" v-model="ascend310pVisible"
+      :exp-id="exp.id" :artifact="ascend310pArtifact" :exp-root="exp.resolved_path"
+      @submitted="handleConversionSubmitted" />
     <Hisi3403ExportDrawer
       v-if="exp"
       v-model="hisiExportVisible"
@@ -320,6 +325,7 @@ import WeightPackageDrawer from '@/modules/weight-package/components/WeightPacka
 import Rknn3588ExportDrawer from './Rknn3588ExportDrawer.vue'
 import Novatek692ExportDrawer from './Novatek692ExportDrawer.vue'
 import Hisi3403ExportDrawer from './Hisi3403ExportDrawer.vue'
+import Ascend310pExportDrawer from './Ascend310pExportDrawer.vue'
 import { getProjectDetail, type ProjectItem } from '@/shared/api/modules/projects'
 import {
   getExpArtifactBlob,
@@ -357,6 +363,8 @@ const rknnExportVisible = ref(false)
 const rknnExportArtifact = ref<ExpModelArtifactItem>()
 const novatekExportVisible = ref(false)
 const novatekExportArtifact = ref<ExpModelArtifactItem>()
+const ascend310pVisible = ref(false)
+const ascend310pArtifact = ref<ExpModelArtifactItem>()
 const hisiExportVisible = ref(false)
 const hisiExportArtifact = ref<ExpModelArtifactItem>()
 const previewVisible = ref(false)
@@ -429,6 +437,11 @@ async function downloadModel(artifact: ExpModelArtifactItem) {
 }
 
 function handlePlatformConversion(command: string, artifact: ExpModelArtifactItem) {
+  if (command === 'ascend310p') {
+    ascend310pArtifact.value = artifact
+    ascend310pVisible.value = true
+    return
+  }
   if (command === 'rk3588') {
     rknnExportArtifact.value = artifact
     rknnExportVisible.value = true
@@ -509,6 +522,7 @@ async function handleConversionSubmitted() {
 }
 
 function conversionTypeLabel(converterCode: string) {
+  if (converterCode === 'onnx_to_ascend310p') return 'ONNX → 昇腾 310P'
   if (converterCode === 'onnx_to_rk3588') return 'ONNX → RK3588'
   if (converterCode === 'onnx_to_novatek692') return 'ONNX → 联咏692'
   if (converterCode === 'hgnet_to_onnx') return 'HGNet → ONNX'
@@ -520,6 +534,9 @@ function conversionTypeLabel(converterCode: string) {
 
 function conversionParamsLabel(item: ModelConversionItem) {
   const params = item.params
+  if (item.converter_code === 'onnx_to_ascend310p') {
+    return `${params.soc_version} / ${params.precision_mode_v2} / 输出 ${params.output_type || '保持原类型'} / ${params.input_shape}`
+  }
   if (item.converter_code === 'onnx_to_rk3588') {
     return `${params.precision?.toUpperCase()} / ${params.profile === 'yolov8' ? 'YOLOv8 九输出' : '原始输出'} / ${params.color_order?.toUpperCase()} / ${params.quantization_dataset_name || '无需量化数据'}`
   }

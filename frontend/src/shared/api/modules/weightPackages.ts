@@ -1,6 +1,6 @@
 import { http, apiGet, apiPost } from '../client'
 import type { ApiEnvelope, PaginatedData } from '@/shared/types'
-export const packagePlatforms = ['x86', '3403', '692', '530', '3588'] as const
+export const packagePlatforms = ['x86', '3403', '692', '530', '3588', 'ascend310p'] as const
 export type PackagePlatform = typeof packagePlatforms[number]
 export interface PackageInput { exp_id: number; source_file: string; platform: PackagePlatform; runtime?: '3403svp' | '3403nnn'; package_name?: string }
 export interface PackagePreview {

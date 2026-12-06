@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 class QuantizationDatasetItem(BaseModel):
     id: int
     name: str
+    directory_name: str
     storage_path: str
     image_list_path: str
     image_count: int
@@ -31,6 +32,7 @@ class QuantizationDatasetCreateRequest(BaseModel):
 
 class QuantizationDatasetUpdateRequest(BaseModel):
     name: str
+    directory_name: Optional[str] = None
     description: Optional[str] = None
 
 

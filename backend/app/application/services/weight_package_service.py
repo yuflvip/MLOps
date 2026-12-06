@@ -25,7 +25,8 @@ from app.infrastructure.onnx_metadata import inspect_onnx
 from app.application.services.exp_service import ExpService
 
 PLATFORMS = {"x86": ((".onnx", ".engine"), "x86"), "3403": ((".om",), None), "692": ((".bin",), "692"),
-             "530": ((".bin",), "530"), "3588": ((".rknn",), "rk3588")}
+             "530": ((".bin",), "530"), "3588": ((".rknn",), "rk3588"),
+             "ascend310p": ((".om",), "ascend310p")}
 
 
 def sha256(path):

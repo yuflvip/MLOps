@@ -1,4 +1,4 @@
-export const packagingPlatforms = ['x86', '692', '530', '3403svp', '3403nnn', 'rk3588'] as const
+export const packagingPlatforms = ['x86', '692', '530', '3403svp', '3403nnn', 'rk3588', 'ascend310p'] as const
 export type PackagingPlatform = typeof packagingPlatforms[number]
 export interface ProjectPackagingConfig {
   model_links: Partial<Record<PackagingPlatform, string>>

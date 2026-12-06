@@ -18,7 +18,7 @@
         <el-input :model-value="artifact?.relative_path" disabled />
       </el-form-item>
       <el-form-item label="输出文件" prop="output_file">
-        <el-input v-model="form.output_file" placeholder="例如 weights/best.onnx" />
+        <el-input v-model="form.output_file" placeholder="例如 weights/best_20261126.onnx" />
       </el-form-item>
       <el-form-item v-if="!isYolo" label="执行设备">
         <el-select v-model="form.device" style="width: 100%">
@@ -39,6 +39,7 @@
           style="width: 100%"
         />
       </el-form-item>
+      <el-alert title="若 ONNX 用于昇腾 310P，可显式填写 Opset 17（当前环境已验证）；过高的 Opset 可能导致 ATC 无法解析算子。" type="info" :closable="false" />
       <el-form-item v-if="isYolo">
         <el-checkbox v-model="form.end2end">启用 end2end</el-checkbox>
       </el-form-item>
@@ -79,6 +80,7 @@ const props = defineProps<{
   expId: number
   artifact?: ExpArtifactItem
   modelArchitecture?: string | null
+  trainingFinishedAt?: string | null
 }>()
 
 const visible = defineModel<boolean>({ required: true })
@@ -123,10 +125,16 @@ const rules: FormRules<typeof form> = {
 
 watch(visible, (value) => {
   if (!value || !props.artifact) return
-  form.output_file = props.artifact.relative_path.replace(/\.(pt|pth)$/i, '.onnx')
+  const finishedAt = props.trainingFinishedAt ? Date.parse(props.trainingFinishedAt) : NaN
+  // Use UTC+8, matching the training date used in model package names.
+  const trainingDate = Number.isFinite(finishedAt)
+    ? new Date(finishedAt + 8 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '')
+    : ''
+  const filename = trainingDate ? `best_${trainingDate}.onnx` : 'best.onnx'
+  form.output_file = props.artifact.relative_path.replace(/[^/\\]+$/, filename)
   form.device = 'cpu'
   form.imgsz = isYolo.value ? '640' : '224'
-  form.opset = isYolo.value ? undefined : 13
+  form.opset = isYolo.value ? 17 : 13
   form.end2end = false
   form.simplify = false
   form.dynamo = false

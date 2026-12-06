@@ -92,6 +92,7 @@ args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 work = pathlib.Path(args['--exp-dir'])
 assert work.joinpath(args['--model']).read_bytes() == b'source-model'
 assert args['--op-mode'] == '2'
+assert args['--bit-mode'] == '1'
 assert args['--vlc-en'] == '0'
 assert args['--use-onnx'] == 'true'
 ''' + f"assert args['--quant-dir'] == {str(quant)!r}\n" + f"assert str(work) != {str(exp_root)!r}\n" + f'''

@@ -57,7 +57,7 @@
         <el-form-item label="名称" required>
           <el-input v-model="form.name" maxlength="128" />
         </el-form-item>
-        <el-form-item v-if="!editing" label="目录名称" required>
+        <el-form-item label="目录名称" required>
           <el-input
             v-model="form.directory_name"
             maxlength="128"
@@ -131,7 +131,7 @@ function openEdit(row: unknown) {
   const item = row as QuantizationDatasetItem
   editing.value = item
   form.name = item.name
-  form.directory_name = ''
+  form.directory_name = item.directory_name
   form.description = item.description || ''
   dialogVisible.value = true
 }
@@ -141,27 +141,27 @@ async function save() {
     ElMessage.warning('请输入名称')
     return
   }
-  if (!editing.value && !form.directory_name.trim()) {
+  if (!form.directory_name.trim()) {
     ElMessage.warning('请输入目录名称')
     return
   }
   if (
-    !editing.value
-    && !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(form.directory_name.trim())
+    !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(form.directory_name.trim())
   ) {
     ElMessage.warning('目录名称只能包含英文字母、数字、下划线和短横线，且必须以字母或数字开头')
     return
   }
   saving.value = true
   try {
-    const payload = { name: form.name.trim(), description: form.description.trim() || null }
+    const payload = {
+      name: form.name.trim(),
+      directory_name: form.directory_name.trim(),
+      description: form.description.trim() || null,
+    }
     if (editing.value) {
       await updateQuantizationDataset(editing.value.id, payload)
     } else {
-      await createQuantizationDataset({
-        ...payload,
-        directory_name: form.directory_name.trim(),
-      })
+      await createQuantizationDataset(payload)
     }
     dialogVisible.value = false
     ElMessage.success('保存成功')

@@ -17,7 +17,7 @@ class ProjectPackagingTests(unittest.TestCase):
         config = ProjectPackagingConfig(
             model_links={"692": "vehicle_base_classifier.bin"},
             cfg_content="[yolo]\r\nclass_num=2\r\n", names_content="car\r\nbus\r\n")
-        for platform in ("x86", "692", "530", "3403svp", "3403nnn", "rk3588"):
+        for platform in ("x86", "692", "530", "3403svp", "3403nnn", "rk3588", "ascend310p"):
             suffix = ".bin" if platform in {"692", "530"} else ".weights"
             self.assertEqual(config.model_links[platform], "vehicle_base_classifier" + suffix)
         self.assertNotIn("\r", config.cfg_content)
@@ -28,6 +28,7 @@ class ProjectPackagingTests(unittest.TestCase):
             {"model_links": {"692": "vehicle.weights"}},
             {"model_links": {"x86": "vehicle.bin"}},
             {"model_links": {"unknown": "vehicle.weights"}},
+            {"model_links": {"ascend310p": "vehicle.om"}},
             {"model_links": {"x86": "one.weights", "530": "two.bin"}},
             {"cfg_filename": "../model.cfg"},
             {"names_link": "bad name.names"},
@@ -50,6 +51,7 @@ class ProjectPackagingTests(unittest.TestCase):
             created = service.create_project(**payload, packaging=config)
             self.assertEqual(service.get_project(created["id"])["packaging"]["names_content"], "car\nbus")
             self.assertEqual(created["packaging"]["model_links"]["530"], "vehicle.bin")
+            self.assertEqual(created["packaging"]["model_links"]["ascend310p"], "vehicle.weights")
             service.update_project(created["id"], **payload)
             self.assertNotIn("package_key", service.get_project(created["id"])["packaging"])
             self.assertEqual(created["packaging"]["cfg_filename"], "vehicle.cfg")

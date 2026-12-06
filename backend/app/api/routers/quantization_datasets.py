@@ -97,7 +97,8 @@ async def update_quantization_dataset(
 ):
     try:
         result = service.update_dataset(
-            dataset_id, name=payload.name, description=payload.description
+            dataset_id, name=payload.name, description=payload.description,
+            directory_name=payload.directory_name,
         )
     except DomainError as exc:
         raise_api_error_for_domain_error(exc)

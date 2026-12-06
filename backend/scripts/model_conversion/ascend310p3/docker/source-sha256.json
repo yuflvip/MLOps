@@ -1,0 +1,17 @@
+{
+  "amct_onnx-0.24.1-py3-none-linux_x86_64.whl": "a6d1b0f0a5e347222dfdb3d995581df6ef8c3a195a5c18ecdcd3539854e11e49",
+  "amct_onnx_op.tar.gz": "5ebd6b96fea0dcbc17173d33b5854fa10b3aed8bde644a17600af102c70ef55b",
+  "ort-headers/onnxruntime_c_api.h": "573a117ae6b83ead7f53da6cedaa0d7b7d9cdb45c0ba4726bac9081e67696a82",
+  "ort-headers/onnxruntime_cxx_api.h": "1f5b8bcde589106bdf5f0e35dea25f8794bec1288d8aa83d875801b321cdf127",
+  "ort-headers/onnxruntime_cxx_inline.h": "45cb911ad364e61c038e3f01d324b27b15871e0c7cc80435007e4d3f5a70c43a",
+  "ort-headers/onnxruntime_float16.h": "6c4db3d1954b266c4febe413351af86cac922e3448538e7e452e51d646e56a4a",
+  "ort-headers/onnxruntime_session_options_config_keys.h": "a8fb19e4ddaab339e0be13ac21f2644aa517184ffe8c327dd03128bf2a8cbdff",
+  "wheelhouse/coloredlogs-15.0.1-py2.py3-none-any.whl": "612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934",
+  "wheelhouse/flatbuffers-25.12.19-py2.py3-none-any.whl": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+  "wheelhouse/humanfriendly-10.0-py2.py3-none-any.whl": "1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477",
+  "wheelhouse/onnx-1.18.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "99afac90b4cdb1471432203c3c1f74e16549c526df27056d39f41a9a47cfb4af",
+  "wheelhouse/onnxruntime-1.20.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "0e259378ff2843321e0bf4552adcbee48822c91d77d42dde78b87dcdf10ad01f",
+  "wheelhouse/packaging-26.3-py3-none-any.whl": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+  "wheelhouse/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl": "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2",
+  "wheelhouse/typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+}

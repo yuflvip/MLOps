@@ -2,7 +2,7 @@
 # Host wrapper: the image's hisi-tool entrypoint initializes the ATC environment.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IMAGE="${HISI3403_DOCKER_IMAGE:-hisi3403-tools:ubuntu18-20261025-r1}"
+IMAGE="${HISI3403_DOCKER_IMAGE:-hisi3403-nnn-tools:5.20-cpu-gpu-r1}"
 MODEL_PATH="" INPUT_SHAPE="" OUTPUT_PREFIX=""
 INSERT_OP_CONF="${SCRIPT_DIR}/configs/insert_op_nnn_hgnet.cfg"
 SOC_VERSION="OPTG" ENABLE_SINGLE_STREAM="true" ENABLE_SMALL_CHANNEL="1"

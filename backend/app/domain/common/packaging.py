@@ -4,7 +4,7 @@ from typing import Dict, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-Platform = Literal["x86", "692", "530", "3403svp", "3403nnn", "rk3588"]
+Platform = Literal["x86", "692", "530", "3403svp", "3403nnn", "rk3588", "ascend310p"]
 
 
 class ProjectPackagingConfig(BaseModel):
@@ -55,7 +55,7 @@ class ProjectPackagingConfig(BaseModel):
             if not stem or stem.endswith((".bin", ".weights")):
                 raise ValueError("模型软链接主名称不能为空或包含重复后缀")
             self.model_links = {platform: stem + (".bin" if platform in {"692", "530"} else ".weights")
-                                for platform in ("x86", "692", "530", "3403svp", "3403nnn", "rk3588")}
+                                for platform in ("x86", "692", "530", "3403svp", "3403nnn", "rk3588", "ascend310p")}
         self.cfg_content = self.cfg_content.replace("\r\n", "\n").replace("\r", "\n")
         self.names_content = self.names_content.replace("\r\n", "\n").replace("\r", "\n")
         return self

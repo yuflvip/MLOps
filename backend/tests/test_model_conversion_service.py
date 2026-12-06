@@ -275,6 +275,7 @@ def test_create_hisi3403_conversion_keeps_all_parameters(tmp_path: Path):
     assert result["params"]["quantization_dataset_name"] == "3403量化集"
     assert result["params"]["image_list_path"] == str(image_list)
     assert result["params"]["input_shape"] == "images:1,3,640,640"
+    assert result["params"]["compile_mode"] == "6"
     assert result["params"]["weight_quant_per_channel"] == 1
     assert result["params"]["matmul_per_channel_enable"] == 1
     assert result["params"]["all_batch_quant_together_enable"] == 1

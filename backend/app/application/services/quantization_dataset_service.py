@@ -33,6 +33,7 @@ def _serialize_dataset(dataset: QuantizationDatasetModel, storage_path: Path) ->
     return {
         "id": dataset.id,
         "name": dataset.name,
+        "directory_name": storage_path.name,
         "storage_path": str(storage_path),
         "image_list_path": str(storage_path / IMAGE_LIST_FILENAME),
         "image_count": dataset.image_count,
@@ -111,7 +112,8 @@ class QuantizationDatasetService:
         return self._serialize_dataset(dataset)
 
     def update_dataset(
-        self, dataset_id: int, *, name: str, description: Optional[str]
+        self, dataset_id: int, *, name: str, description: Optional[str],
+        directory_name: Optional[str] = None,
     ) -> Dict[str, Any]:
         dataset = self._get_dataset(dataset_id)
         normalized_name = self._normalize_name(name)
@@ -120,9 +122,44 @@ class QuantizationDatasetService:
             raise QuantizationDatasetConflictError(
                 f"量化数据集名称“{normalized_name}”已存在"
             )
-        dataset.name = normalized_name
-        dataset.description = self._normalize_description(description)
-        self._repository.commit()
+        storage_path = self._validated_storage_path(dataset)
+        current_directory_name = dataset_directory_name(dataset.storage_path, self._storage_root)
+        normalized_directory_name = (
+            self._normalize_directory_name(directory_name)
+            if directory_name is not None else current_directory_name
+        )
+        destination = self._storage_root / normalized_directory_name
+        rename = normalized_directory_name != current_directory_name
+        if rename:
+            if destination.exists() or destination.is_symlink() or any(
+                item.id != dataset_id
+                and dataset_directory_name(item.storage_path, self._storage_root) == normalized_directory_name
+                for item in self._repository.list_all()
+            ):
+                raise QuantizationDatasetConflictError(
+                    f"量化数据集目录“{normalized_directory_name}”已存在"
+                )
+            if (self._storage_root / current_directory_name).is_symlink():
+                raise QuantizationDatasetValidationError("量化数据集目录是软链接，不能重命名")
+            if not storage_path.is_dir():
+                raise QuantizationDatasetValidationError("量化数据集目录不存在")
+            self._write_image_list(storage_path)
+        moved = False
+        try:
+            if rename:
+                storage_path.rename(destination)
+                moved = True
+                dataset.storage_path = normalized_directory_name
+                self._sync_dataset_files(dataset)
+            dataset.name = normalized_name
+            dataset.description = self._normalize_description(description)
+            self._repository.commit()
+        except Exception:
+            self._repository.rollback()
+            if moved:
+                destination.rename(storage_path)
+                self._write_image_list(storage_path)
+            raise
         return self._serialize_dataset(dataset)
 
     def delete_dataset(self, dataset_id: int) -> bool:

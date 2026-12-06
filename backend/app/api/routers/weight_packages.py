@@ -14,7 +14,7 @@ class PackageRequest(BaseModel):
     exp_id: int = Field(gt=0)
     source_file: str = Field(min_length=1)
     package_name: Optional[str] = Field(default=None, max_length=244)
-    platform: Literal["x86", "3403", "692", "530", "3588"]
+    platform: Literal["x86", "3403", "692", "530", "3588", "ascend310p"]
     runtime: Optional[Literal["3403svp", "3403nnn"]] = None
 
 
