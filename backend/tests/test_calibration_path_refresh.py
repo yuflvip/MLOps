@@ -10,7 +10,7 @@ from tests.test_model_conversion_service import build_service
     ('onnx_to_hisi3403_ascend_nnn', {'quantize': True}, 'dataset_dir'),
     ('onnx_to_rk3588', {'precision': 'hybrid'}, 'dataset_dir'),
     ('onnx_to_rk3588', {'precision': 'int8'}, 'dataset_dir'),
-    ('onnx_to_novatek692', {'model_family': 'sample'}, 'quant_dir'),
+    ('onnx_to_novatek692', {'model_family': 'different-family'}, 'quant_dir'),
 ])
 def test_queued_task_refreshes_old_calibration_paths(tmp_path, converter, extra, key):
     session, service, _, _, _ = build_service(tmp_path)
@@ -35,5 +35,30 @@ def test_queued_task_refreshes_old_calibration_paths(tmp_path, converter, extra,
         assert params[key] == '/old/path'
         if key in ('image_list_path', 'quant_dir'):
             assert image_list.read_text().splitlines() == [str(image)]
+    finally:
+        session.close()
+
+
+def test_novatek_manual_selection_refreshes_renamed_dataset_directory(tmp_path):
+    session, service, _, _, _ = build_service(tmp_path)
+    try:
+        root = tmp_path / 'quantization-datasets'
+        directory = root / 'renamed-calibration'
+        images = directory / 'images'
+        images.mkdir(parents=True)
+        (images / 'a.jpg').write_bytes(b'image')
+        dataset = QuantizationDatasetModel(name='manual', storage_path=directory.name, image_count=1)
+        session.add(dataset)
+        session.commit()
+        scheduler = LocalModelConversionScheduler(session_factory=None, settings=service._settings,
+            log_dir=tmp_path / 'logs', quantization_storage_root=root)
+        params = {'quantization_dataset_id': dataset.id, 'model_family': 'original-family', 'quant_dir': '/old/path'}
+        result = scheduler._refresh_calibration_paths(session, 'onnx_to_novatek692', params)
+        assert result['quant_dir'] == str(directory)
+        assert (directory / 'ref_img_list.txt').read_text().splitlines() == [str(images / 'a.jpg')]
+        session.delete(dataset)
+        session.commit()
+        with pytest.raises(RuntimeError, match='量化数据集不存在'):
+            scheduler._refresh_calibration_paths(session, 'onnx_to_novatek692', params)
     finally:
         session.close()

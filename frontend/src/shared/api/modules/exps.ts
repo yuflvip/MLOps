@@ -238,6 +238,7 @@ export interface Novatek692ConversionCreatePayload {
   source_file: string
   output_file: string
   params: {
+    quantization_dataset_id?: number
     chip: number
     op_mode: number
     bit_mode: number

@@ -63,9 +63,9 @@ def create(payload: BuildRequest, service=Depends(get_service), context=Depends(
 def list_packages(page: int = Query(default=1, ge=1), page_size: int = Query(default=20, ge=1, le=200),
                   keyword: Optional[str] = None, platform: Optional[str] = None, uploaded: Optional[bool] = None,
                   model_type: Optional[str] = None, project_id: Optional[int] = Query(default=None, ge=1),
-                  upload_status: Optional[str] = None,
+                  upload_status: Optional[str] = None, corenoc_status: Optional[str] = None,
                   service=Depends(get_service), context=Depends(get_request_context)):
-    return invoke(lambda: service.list(page, page_size, keyword, platform, uploaded, model_type, project_id, upload_status), context)
+    return invoke(lambda: service.list(page, page_size, keyword, platform, uploaded, model_type, project_id, upload_status, corenoc_status), context)
 
 
 @router.get("/{id}/download")

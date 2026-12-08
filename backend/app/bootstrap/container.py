@@ -22,6 +22,7 @@ from app.infrastructure.scheduler import (
     SchedulerManager,
     register_scheduler_jobs,
 )
+from app.infrastructure.corenoc_publisher import CorenocPublisher
 from app.infrastructure.db.migrations import initialize_database
 from app.infrastructure.repositories import TaskRepository
 from app.infrastructure.model_conversion import LocalModelConversionScheduler
@@ -37,6 +38,7 @@ class ApplicationContainer:
     conversion_template_service: TemplateService
     clearml_adapter: ClearMLAdapter
     scheduler_manager: SchedulerManager
+    corenoc_publisher: CorenocPublisher
     model_conversion_scheduler: LocalModelConversionScheduler
 
 
@@ -76,6 +78,7 @@ def build_container(config_path: Optional[Union[Path, str]] = None) -> Applicati
         ),
         clearml_adapter=clearml_adapter,
         scheduler_manager=scheduler_manager,
+        corenoc_publisher=CorenocPublisher(session_factory, settings.corenoc),
         model_conversion_scheduler=model_conversion_scheduler,
     )
     register_scheduler_jobs(

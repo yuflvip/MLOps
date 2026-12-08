@@ -19,6 +19,7 @@ from app.domain.common.exceptions import ExpValidationError, ExpConflictError, E
 from app.domain.common.packaging import ProjectPackagingConfig
 from app.domain.common.experiment_metadata import read_experiment_metadata
 from app.infrastructure.db.models import ExpModel, ProjectModel, ModelConversionModel, WeightPackageModel
+from app.infrastructure.db.corenoc_models import CorenocReleaseModel
 from app.infrastructure.package_lock import package_lock
 from app.infrastructure.file_hashes import file_md5
 from app.infrastructure.onnx_metadata import inspect_onnx
@@ -82,6 +83,13 @@ class WeightPackageService:
             raise ExpNotFoundError("权重包不存在")
         return record
 
+    def _check_corenoc_protection(self, record):
+        if record and self.session.scalar(select(CorenocReleaseModel.id).where(
+            CorenocReleaseModel.package_id == record.id,
+            CorenocReleaseModel.status.in_(("queued", "sending", "retry_wait", "unknown", "succeeded", "paused"))
+        ).limit(1)) is not None:
+            raise ExpConflictError("权重包已确认发布到 CORENOC，不能覆盖或删除，请使用新包名")
+
     def _lock(self, name):
         return package_lock(self._within(self.root / ".locks" / (hashlib.sha256(name.encode()).hexdigest() + ".lock")))
 
@@ -124,7 +132,9 @@ class WeightPackageService:
         package_key = first + separator + rest.replace("_", "")
         results_path = root / "results.png"
         if not results_path.is_file():
-            raise ExpValidationError("缺少训练结束时间（results.png），无法生成包名日期")
+            results_path = root / "results.csv"
+        if not results_path.is_file():
+            raise ExpValidationError("缺少训练结束时间（results.png 和 results.csv 均不存在），无法生成包名日期")
         finished = ExpService(exp_repository=None, project_repository=None)._file_timestamp(results_path)
         date = finished.astimezone(timezone(timedelta(hours=8))).strftime("%Y%m%d")
         bundle = "weight_%s_%s_%s_%s" % (package_key, framework, platform, date)
@@ -225,6 +235,7 @@ class WeightPackageService:
             raise ExpConflictError("模型或配置已变化，请重新预览后打包")
         with self._lock(snapshot["package_name"]):
             record = self.session.scalar(select(WeightPackageModel).where(WeightPackageModel.package_name == snapshot["package_name"]))
+            self._check_corenoc_protection(record)
             if record and record.project_id != snapshot["project_id"]:
                 raise ExpConflictError("规范化后的包名与其他模型族冲突，请修改模型族标识")
             family_dir = self._within(self.root / snapshot["project_key"])
@@ -295,7 +306,7 @@ class WeightPackageService:
                     raise
             return built
 
-    def list(self, page=1, page_size=20, keyword=None, platform=None, uploaded=None, model_type=None, project_id=None, upload_status=None):
+    def list(self, page=1, page_size=20, keyword=None, platform=None, uploaded=None, model_type=None, project_id=None, upload_status=None, corenoc_status=None):
         conditions = []
         if keyword:
             conditions.append(or_(*[column.icontains(keyword, autoescape=True) for column in (WeightPackageModel.project_key, WeightPackageModel.package_name, WeightPackageModel.exp_name)]))
@@ -305,11 +316,34 @@ class WeightPackageService:
             if upload_status not in {"pending", "uploading", "succeeded", "failed"}:
                 raise ExpValidationError("上传状态无效")
             conditions.append(WeightPackageModel.upload_status == upload_status)
+        if corenoc_status:
+            states = {"queued", "sending", "retry_wait", "unknown", "succeeded", "failed", "paused", "unpublished"}
+            if corenoc_status not in states:
+                raise ExpValidationError("CORENOC 发布状态无效")
+            release_query = select(CorenocReleaseModel.id).where(
+                CorenocReleaseModel.package_id == WeightPackageModel.id,
+                CorenocReleaseModel.package_sha256 == WeightPackageModel.sha256)
+            if corenoc_status == "unpublished":
+                conditions.append(~release_query.exists())
+            else:
+                conditions.append(release_query.where(CorenocReleaseModel.status == corenoc_status).exists())
         if platform: conditions.append(WeightPackageModel.platform == platform)
         if uploaded is not None: conditions.append(WeightPackageModel.ftp_uploaded == uploaded)
         rows = self.session.scalars(select(WeightPackageModel).where(*conditions).order_by(WeightPackageModel.created_at.desc(), WeightPackageModel.id.desc()).offset((page-1)*page_size).limit(page_size))
         total = self.session.scalar(select(func.count()).select_from(WeightPackageModel).where(*conditions))
-        return {"items": [serialize(row, self.root) for row in rows], "total": total, "page": page, "page_size": page_size}
+        records = list(rows)
+        releases = list(self.session.scalars(select(CorenocReleaseModel).where(
+            CorenocReleaseModel.package_id.in_([row.id for row in records])))) if records else []
+        items = []
+        for row in records:
+            value = serialize(row, self.root)
+            matching = [r for r in releases if r.package_id == row.id and r.package_sha256 == row.sha256]
+            latest = {r.target_key: r for r in sorted(matching, key=lambda release: release.id)}
+            statuses = {r.status for r in latest.values()}
+            value["corenoc_status"] = next(iter(statuses)) if len(statuses) == 1 else "mixed" if statuses else "unpublished"
+            value["corenoc_release_count"] = len(matching)
+            items.append(value)
+        return {"items": items, "total": total, "page": page, "page_size": page_size}
 
     def download(self, id):
         record = self._record(id)
@@ -453,6 +487,7 @@ class WeightPackageService:
         return hashlib.sha256(value.encode()).hexdigest()
 
     def _check_deletion(self, record):
+        self._check_corenoc_protection(record)
         if record.ftp_uploaded:
             remote_path = record.ftp_path or posixpath.join(self.settings.ftp.remote_dir, record.project_key, record.package_name)
             with self._ftp_connection() as ftp:

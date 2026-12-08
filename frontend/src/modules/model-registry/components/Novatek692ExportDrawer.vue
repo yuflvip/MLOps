@@ -3,7 +3,12 @@
     <el-form label-width="155px" :disabled="submitting">
       <el-form-item label="源 ONNX">{{ artifact?.relative_path }}</el-form-item>
       <el-form-item label="量化数据">
-        <span>自动使用模型族 {{ modelFamily || '未设置' }} 对应的量化目录</span>
+        <el-select v-model="form.quantization_dataset_id" filterable :loading="datasetLoading"
+          :disabled="datasetLoading" placeholder="请选择量化数据" style="width: 100%">
+          <el-option :value="0" :label="`自动匹配模型族目录（${modelFamily || '未设置'}）`" />
+          <el-option v-for="item in datasets" :key="item.id" :value="item.id"
+            :label="`${item.name}（${item.directory_name}，${item.image_count}张）`" :disabled="item.image_count <= 0" />
+        </el-select>
       </el-form-item>
       <el-form-item label="输出文件" required>
         <el-input v-model="form.output_file" placeholder="692_output/best_692.bin" />
@@ -28,7 +33,7 @@
     </el-form>
     <template #footer>
       <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="submit">开始转换</el-button>
+      <el-button type="primary" :loading="submitting" :disabled="datasetLoading" @click="submit">开始转换</el-button>
     </template>
   </el-drawer>
 </template>
@@ -37,14 +42,18 @@
 import { reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { createModelConversion, getExpArtifacts, type ExpModelArtifactItem } from '@/shared/api/modules/exps'
+import { getQuantizationDatasetList, type QuantizationDatasetItem } from '@/shared/api/modules/quantization-datasets'
 
 const props = defineProps<{ expId: number; artifact?: ExpModelArtifactItem; modelFamily?: string }>()
 const visible = defineModel<boolean>({ required: true })
 const emit = defineEmits<{ (event: 'submitted'): void }>()
 const submitting = ref(false)
 const error = ref('')
+const datasetLoading = ref(false)
+const datasets = ref<QuantizationDatasetItem[]>([])
+let datasetRequestId = 0
 const defaults = () => ({ output_file: '', chip: 690, op_mode: 2, bit_mode: 1,
-  quan_scheme: 1, stripe_perfmode: 1, vlc_en: 1, use_onnx: true, overwrite: false })
+  quan_scheme: 1, stripe_perfmode: 1, vlc_en: 1, use_onnx: true, overwrite: false, quantization_dataset_id: 0 })
 const form = reactive(defaults())
 const selectFields = [
   { key: 'bit_mode', label: '--bit-mode', options: [
@@ -62,15 +71,43 @@ const selectFields = [
   ] },
 ] as const
 watch(visible, open => {
-  if (!open) return
+  const requestId = ++datasetRequestId
+  if (!open) { datasetLoading.value = false; return }
   const sourceName = props.artifact?.relative_path.split('/').pop()
   Object.assign(form, defaults(), {
     output_file: sourceName ? `692_output/${sourceName.replace(/\.onnx$/i, '_692.bin')}` : '',
   })
   error.value = ''
-})
+  datasets.value = []
+  void loadDatasets(requestId)
+}, { immediate: true })
+async function loadDatasets(requestId: number) {
+  datasetLoading.value = true
+  try {
+    const items: QuantizationDatasetItem[] = []
+    let page = 1
+    while (true) {
+      const data = await getQuantizationDatasetList({ page, page_size: 200 })
+      if (requestId !== datasetRequestId || !visible.value) return
+      items.push(...data.items)
+      if (items.length >= data.total || !data.items.length) break
+      page += 1
+    }
+    datasets.value = items
+    const matched = items.find(item => item.directory_name === props.modelFamily && item.image_count > 0)
+    form.quantization_dataset_id = matched?.id ?? 0
+  } catch {
+    if (requestId === datasetRequestId && visible.value) error.value = '量化数据列表加载失败，请关闭后重新打开重试'
+  } finally {
+    if (requestId === datasetRequestId) datasetLoading.value = false
+  }
+}
 async function submit() {
-  if (!props.artifact || submitting.value) return
+  if (!props.artifact || submitting.value || datasetLoading.value) return
+  const selectedDataset = datasets.value.find(item => item.id === form.quantization_dataset_id)
+  if (form.quantization_dataset_id !== 0 && (!selectedDataset || selectedDataset.image_count <= 0)) {
+    error.value = '请选择有效的量化数据集'; return
+  }
   const rawOutput = form.output_file.trim()
   if (rawOutput.startsWith('/') || rawOutput.includes('\\') || rawOutput.split('/').includes('..')) {
     error.value = '输出文件必须是实验目录内的相对路径'; return
@@ -83,7 +120,8 @@ async function submit() {
   submitting.value = true
   error.value = ''
   try {
-    const { output_file: _, ...params } = form
+    const { output_file: _, quantization_dataset_id, ...conversionParams } = form
+    const params = { ...conversionParams, ...(quantization_dataset_id > 0 ? { quantization_dataset_id } : {}) }
     const source = props.artifact.relative_path
     const artifacts = await getExpArtifacts(props.expId)
     const exists = artifacts.items.some(item => item.relative_path === output)
@@ -96,7 +134,7 @@ async function submit() {
     ).join('；')
     try {
       await ElMessageBox.confirm(
-        `确认开始转换联咏692吗？源文件：${source}；目标文件：${output}；目标文件状态：${exists ? '已存在，将覆盖' : '不存在，将新建'}；模型族：${props.modelFamily || '-'}；${parameterSummary}；--chip：${params.chip}；--vlc-en：${params.vlc_en}；--use-onnx：${params.use_onnx ? '是' : '否'}；覆盖同名文件：${params.overwrite ? '是' : '否'}`,
+        `确认开始转换联咏692吗？源文件：${source}；目标文件：${output}；目标文件状态：${exists ? '已存在，将覆盖' : '不存在，将新建'}；量化数据：${selectedDataset ? `${selectedDataset.name}（${selectedDataset.directory_name}）` : `自动匹配模型族目录（${props.modelFamily || '-'}）`}；${parameterSummary}；--chip：${params.chip}；--vlc-en：${params.vlc_en}；--use-onnx：${params.use_onnx ? '是' : '否'}；覆盖同名文件：${params.overwrite ? '是' : '否'}`,
         '联咏692转换确认',
         { type: 'warning', confirmButtonText: '开始转换', cancelButtonText: '取消' },
       )

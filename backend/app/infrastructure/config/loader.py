@@ -5,6 +5,7 @@ from typing import Optional, Union
 import yaml
 
 from app.infrastructure.config.settings import Settings
+from app.infrastructure.config.corenoc import load_corenoc_settings
 
 CONFIG_PATH_ENV_VAR = "MLOPS_BACKEND_CONFIG_PATH"
 
@@ -40,4 +41,9 @@ def load_settings(config_path: Optional[Union[Path, str]] = None) -> Settings:
     except yaml.YAMLError as exc:
         raise ConfigFileParseError("Failed to parse configuration file: %s" % path) from exc
 
-    return Settings.model_validate(content)
+    settings = Settings.model_validate(content)
+    try:
+        load_corenoc_settings(settings.corenoc, path)
+    except ValueError as exc:
+        raise ConfigFileParseError(str(exc)) from None
+    return settings

@@ -1,4 +1,5 @@
 from typing import Dict
+from app.infrastructure.config.corenoc import CorenocSettings
 
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
@@ -102,6 +103,7 @@ class ModelPackagingSettings(BaseModel):
 
 
 class Settings(BaseModel):
+    corenoc: CorenocSettings = Field(default_factory=CorenocSettings)
     model_packaging: ModelPackagingSettings = Field(default_factory=ModelPackagingSettings)
     app: AppSettings = Field(default_factory=AppSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)

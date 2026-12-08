@@ -93,3 +93,8 @@ model_packaging:
     tls: false
     passive: true
     timeout_seconds: 60
+
+# Paths below are relative to this app.yaml directory.
+corenoc:
+  enabled: true
+  config_file: "./corenoc.yaml"

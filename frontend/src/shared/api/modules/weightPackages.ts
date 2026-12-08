@@ -14,9 +14,10 @@ export interface WeightPackage {
   ftp_uploaded: boolean; ftp_path: string | null; ftp_uploaded_at: string | null;
   created_at: string; size_bytes: number; local_path: string; unpacked_path: string;
   model_md5: string | null;
+  corenoc_status?: string; corenoc_release_count?: number;
   sha256: string; upload_status: string; upload_error: string | null
 }
-export interface PackageFilters { page?: number; page_size?: number; keyword?: string; platform?: string; uploaded?: boolean; model_type?: string; project_id?: number; upload_status?: string }
+export interface PackageFilters { page?: number; page_size?: number; keyword?: string; platform?: string; uploaded?: boolean; model_type?: string; project_id?: number; upload_status?: string; corenoc_status?: string }
 export const previewPackage = (input: PackageInput) => apiPost<PackagePreview, PackageInput>('/mlops/weight-packages/preview', input)
 export async function createPackage(input: PackageInput & { overwrite: boolean; preview_token: string }) {
   const response = await http.post<ApiEnvelope<WeightPackage>>('/mlops/weight-packages', input, { timeout: 0 })

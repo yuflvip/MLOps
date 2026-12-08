@@ -70,6 +70,38 @@ def test_archive_naming_permissions_script_and_query(setup_package):
     assert service.download(item["id"])[0].name == item["package_name"]
 
 
+@pytest.mark.parametrize("has_png, expected_date, expected_finished", [
+    (True, "20261031", datetime(2026, 10, 30, 18, 2, 3, tzinfo=timezone.utc)),
+    (False, "20261101", datetime(2026, 11, 1, 3, 4, 5, tzinfo=timezone.utc)),
+])
+def test_package_training_time_prefers_png_and_falls_back_to_csv(
+    setup_package, monkeypatch, has_png, expected_date, expected_finished
+):
+    service, payload, root, _ = setup_package
+    (root / "results.csv").write_text("epoch,loss\n1,0.1\n")
+    if not has_png:
+        (root / "results.png").unlink()
+    timestamps = {
+        "results.png": datetime(2026, 10, 30, 18, 2, 3, tzinfo=timezone.utc),
+        "results.csv": datetime(2026, 11, 1, 3, 4, 5, tzinfo=timezone.utc),
+    }
+    monkeypatch.setattr(ExpService, "_file_timestamp", lambda self, path: timestamps[path.name])
+    preview = service.preview(**payload)
+    assert preview["package_name"].endswith("_" + expected_date + ".tgz")
+    item = service.create(**payload, preview_token=preview["preview_token"])
+    assert datetime.fromisoformat(item["training_finished_at"]) == expected_finished
+    record = service.session.get(WeightPackageModel, item["id"])
+    assert record.training_date == expected_date
+    assert Path(item["local_path"]).is_file()
+
+
+def test_package_reports_both_missing_training_results(setup_package):
+    service, payload, root, _ = setup_package
+    (root / "results.png").unlink()
+    with pytest.raises(ExpValidationError, match=r"results\.png.*results\.csv"):
+        service.preview(**payload)
+
+
 def test_overwrite_confirmation_and_ftp_reset(setup_package):
     service, payload, root, _ = setup_package
     first = build(service, payload)

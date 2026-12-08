@@ -286,7 +286,7 @@ class ModelConversionService:
     def _validate_novatek_params(self, params: Dict[str, Any], project) -> Dict[str, Any]:
         defaults = {"chip": 690, "op_mode": 2, "bit_mode": 1,
                     "quan_scheme": 1, "stripe_perfmode": 1, "vlc_en": 1}
-        allowed = set(defaults) | {"use_onnx", "overwrite"}
+        allowed = set(defaults) | {"use_onnx", "overwrite", "quantization_dataset_id"}
         if set(params) - allowed:
             raise ExpValidationError("Unsupported conversion parameters: %s" %
                                      ", ".join(sorted(set(params) - allowed)))
@@ -296,9 +296,23 @@ class ModelConversionService:
         if self._quantization_storage_root is None:
             raise ExpValidationError("未配置量化数据根目录")
         root = self._quantization_storage_root.resolve()
-        quant_dir = (root / family).resolve()
+        calibration = {}
+        if "quantization_dataset_id" in params:
+            dataset_id = params["quantization_dataset_id"]
+            if type(dataset_id) is not int or dataset_id <= 0:
+                raise ExpValidationError("量化数据集 ID 必须为正整数")
+            dataset = self._quantization_dataset_repository.get_by_id(dataset_id)
+            if dataset is None or dataset.image_count <= 0:
+                raise ExpValidationError("量化数据集不存在或没有图片")
+            try:
+                quant_dir = resolve_dataset_directory(dataset.storage_path, root)
+            except ValueError as exc:
+                raise ExpValidationError(str(exc)) from exc
+            calibration = {"quantization_dataset_id": dataset.id, "quantization_dataset_name": dataset.name}
+        else:
+            quant_dir = (root / family).resolve()
         if not quant_dir.is_relative_to(root) or not quant_dir.is_dir():
-            raise ExpValidationError("模型族量化目录不存在：%s" % quant_dir)
+            raise ExpValidationError("量化目录不存在：%s" % quant_dir)
         try:
             ensure_image_list(quant_dir)
         except ValueError as exc:
@@ -308,7 +322,7 @@ class ModelConversionService:
             path = quant_dir / name
             if not path.is_file() or path.stat().st_size == 0:
                 raise ExpValidationError("量化配置文件缺失或为空：%s" % path)
-        result = {"model_family": family, "quant_dir": str(quant_dir)}
+        result = {"model_family": family, "quant_dir": str(quant_dir), **calibration}
         options = {"op_mode": {0, 2, 3}, "bit_mode": {1, 2, 3},
                    "quan_scheme": {0, 1, 2, 3}, "stripe_perfmode": {0, 1}, "vlc_en": {0, 1}}
         for key, default in defaults.items():

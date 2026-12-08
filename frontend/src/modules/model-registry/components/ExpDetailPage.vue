@@ -541,7 +541,7 @@ function conversionParamsLabel(item: ModelConversionItem) {
     return `${params.precision?.toUpperCase()} / ${params.profile === 'yolov8' ? 'YOLOv8 九输出' : '原始输出'} / ${params.color_order?.toUpperCase()} / ${params.quantization_dataset_name || '无需量化数据'}`
   }
   if (item.converter_code === 'onnx_to_novatek692') {
-    return `${params.model_family || '-'} / chip ${params.chip} / op-mode ${params.op_mode} / VLC ${params.vlc_en}`
+    return `${params.quantization_dataset_name || params.model_family || '-'} / chip ${params.chip} / op-mode ${params.op_mode} / VLC ${params.vlc_en}`
   }
   if (item.converter_code === 'onnx_to_hisi3403') {
     return `${params.quantization_dataset_name || '-'} / ${params.soc_version || '-'} / 量化模式 ${params.quant_mode || '-'}`

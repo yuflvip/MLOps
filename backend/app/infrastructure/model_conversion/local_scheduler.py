@@ -271,7 +271,13 @@ class LocalModelConversionScheduler:
             return params
         params = dict(params)
         if converter_code == "onnx_to_novatek692":
-            directory = resolve_dataset_directory(params["model_family"], root)
+            if params.get("quantization_dataset_id") is not None:
+                dataset = session.get(QuantizationDatasetModel, params["quantization_dataset_id"])
+                if dataset is None:
+                    raise RuntimeError("量化数据集不存在")
+                directory = resolve_dataset_directory(dataset.storage_path, root)
+            else:
+                directory = resolve_dataset_directory(params["model_family"], root)
             ensure_image_list(directory)
             params["quant_dir"] = str(directory)
         elif (converter_code == "onnx_to_hisi3403" and params.get("quantization_method", "ptq") == "ptq" or

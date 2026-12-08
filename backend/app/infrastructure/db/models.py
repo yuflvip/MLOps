@@ -327,3 +327,6 @@ class WeightPackageModel(Base):
     upload_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+# Register durable CORENOC release tables with the shared metadata.
+from app.infrastructure.db.corenoc_models import CorenocPreviewModel, CorenocReleaseModel, CorenocAttemptModel  # noqa: E402,F401

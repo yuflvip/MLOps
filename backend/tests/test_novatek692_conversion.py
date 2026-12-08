@@ -1,5 +1,6 @@
 import asyncio
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.domain.common.exceptions import ExpConflictError, ExpValidationError
 from app.infrastructure.config.settings import ModelConverterRuntimeSettings
-from app.infrastructure.db.models import ModelConversionModel, ProjectModel
+from app.infrastructure.db.models import ModelConversionModel, ProjectModel, QuantizationDatasetModel
 from app.infrastructure.model_conversion import LocalModelConversionScheduler
 from tests.test_model_conversion_service import build_service
 
@@ -55,6 +56,52 @@ def test_quantization_directory_uses_storage_root_and_family(setup_conversion):
     assert queue.submitted == [result["id"]]
 
 
+def manual_dataset(session, quant):
+    directory = quant.parent / "manual-calibration"
+    shutil.copytree(quant, directory)
+    dataset = QuantizationDatasetModel(name="人工选择的量化数据", storage_path=directory.name, image_count=1)
+    session.add(dataset)
+    session.commit()
+    return dataset, directory
+
+
+def test_manual_quantization_dataset_overrides_model_family_directory(setup_conversion):
+    session, service, queue, exp, _, quant = setup_conversion
+    dataset, directory = manual_dataset(session, quant)
+    # The family directory is unavailable; explicit selection must still work.
+    quant.rename(quant.with_name("unused-family"))
+    result = create(service, exp, {"quantization_dataset_id": dataset.id})
+    assert result["params"]["quant_dir"] == str(directory)
+    assert result["params"]["quantization_dataset_id"] == dataset.id
+    assert result["params"]["quantization_dataset_name"] == dataset.name
+    assert result["params"]["model_family"] == "vehicle-classifier"
+    assert queue.submitted == [result["id"]]
+
+
+@pytest.mark.parametrize("dataset_id", [None, True, "1", 0, -1, 999])
+def test_invalid_manual_dataset_is_not_silently_replaced_by_family(setup_conversion, dataset_id):
+    _, service, queue, exp, _, _ = setup_conversion
+    with pytest.raises(ExpValidationError, match="量化数据集"):
+        create(service, exp, {"quantization_dataset_id": dataset_id})
+    assert queue.submitted == []
+
+
+@pytest.mark.parametrize("problem", ["empty", "missing_config", "outside_root"])
+def test_manual_dataset_validation(setup_conversion, problem):
+    session, service, queue, exp, _, quant = setup_conversion
+    dataset, directory = manual_dataset(session, quant)
+    if problem == "empty":
+        dataset.image_count = 0
+    elif problem == "missing_config":
+        (directory / "config/cnn25/gen_config.txt").unlink()
+    else:
+        dataset.storage_path = "../outside"
+    session.commit()
+    with pytest.raises(ExpValidationError):
+        create(service, exp, {"quantization_dataset_id": dataset.id})
+    assert queue.submitted == []
+
+
 @pytest.mark.parametrize("params", [{"vlc_en": 2}, {"chip": True}, {"op_mode": -1},
                                     {"bit_mode": 0}, {"bit_mode": 4}, {"op_mode": 1},
                                     {"quan_scheme": 4}, {"stripe_perfmode": 2},
@@ -82,8 +129,13 @@ def test_family_cannot_escape_storage_root(setup_conversion):
 
 
 @pytest.mark.parametrize("outcome", ["success", "missing", "empty", "failure"])
-def test_scheduler_collects_only_successful_bin(setup_conversion, tmp_path, outcome):
+@pytest.mark.parametrize("manual_selection", [False, True])
+def test_scheduler_collects_only_successful_bin(setup_conversion, tmp_path, outcome, manual_selection):
     session, service, _, exp, exp_root, quant = setup_conversion
+    params = {"overwrite": True, "vlc_en": 0}
+    if manual_selection:
+        dataset, quant = manual_dataset(session, quant)
+        params["quantization_dataset_id"] = dataset.id
     output = exp_root / "best_692.bin"
     output.write_bytes(b"previous-model")
     runtime = service._settings.converters["onnx_to_novatek692"]
@@ -104,10 +156,11 @@ if {outcome!r} != 'missing':
 print('compiler log')
 sys.exit(1 if {outcome!r} == 'failure' else 0)
 ''')
-    result = create(service, exp, {"overwrite": True, "vlc_en": 0})
+    result = create(service, exp, params)
     scheduler = LocalModelConversionScheduler(
         session_factory=sessionmaker(bind=session.get_bind()), settings=service._settings,
         log_dir=tmp_path / "logs",
+        quantization_storage_root=service._quantization_storage_root,
     )
     asyncio.run(scheduler._run(result["id"]))
     session.expire_all()

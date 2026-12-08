@@ -168,7 +168,9 @@ cd backend
 
 运行配置位于 `config/app.yaml` 的 `model_conversion.converters.onnx_to_novatek692`，包括脚本路径、Docker 镜像和 Novatek 工具目录。后端执行用户需要能够运行本机 Docker，且 Docker 主机必须能访问后端使用的模型和量化路径。
 
-量化目录自动按 `quantization_dataset.storage_root / project.project` 解析，其中 `project.project` 是模型族标识。例如根目录为 `./data/quantization-datasets`，模型族为 `classify_twowheel`，实际目录为 `backend/data/quantization-datasets/classify_twowheel`。相对根目录以配置文件所在目录的上一级（通常为 `backend/`）解析，不从请求接收自定义量化路径。
+导出页面的“量化数据”提供可搜索的下拉框，默认选中目录名称与模型族标识一致且有图片的数据集，可人工选择其他数据集；空数据集不可选。也可选择“自动匹配模型族目录”，兼容原有目录和未登记的数据。人工选择时请求提交 `quantization_dataset_id`，后端根据数据集记录解析目录，转换任务启动时仍按该 ID 刷新路径，支持数据集目录改名。
+
+自动匹配时量化目录按 `quantization_dataset.storage_root / project.project` 解析，其中 `project.project` 是模型族标识。例如根目录为 `./data/quantization-datasets`，模型族为 `classify_twowheel`，实际目录为 `backend/data/quantization-datasets/classify_twowheel`。相对根目录以配置文件所在目录的上一级（通常为 `backend/`）解析，不从请求接收自定义量化路径。
 
 该目录须准备 `config/cnn25/gen_config.txt`、`config/cnn25/sim_config.txt`、`config/mean_data.txt` 和非空 `ref_img_list.txt`。配置中的模型及输出目录应指向容器内 `/exp/novaic_output`；量化目录按原绝对路径只读挂载，图片列表中的路径须在容器内可访问。平台不自动改写预处理配置和图片列表。
 
@@ -347,3 +349,78 @@ bash scripts/model_conversion/ascend310p3/export_om.sh \
 页面、API 和 CLI 新任务默认 `mixed_float16`，可在页面选择纯 FP16；API 保留旧的 origin 参数兼容性。混合精度不等于 INT8 量化，不需要校准图片。
 
 任务 160 失败原因为 Opset 20 的 Conv/Sigmoid 等算子没有 ATC 解析插件，与精度模式无关。同一 best.pt 重新导出 Opset 17 后再验证。重新导出应使用新文件名并保留原 ONNX，不能直接修改 opset_import 的版本号。导出 ONNX 页面保留全局默认行为，并增加 310P Opset 17 提示，避免影响其他平台。
+
+## 人工确认发布到 CORENOC
+
+权重包管理的“更多 → 发布到 CORENOC”用于登记模型权重目录元数据。它不会上传权重文件，也不代表设备已经升级；FTP 上传仍是独立操作。接收端须支持设备实际使用的 `.bin` 和 `.weights` 入口。
+
+### 独立连接配置
+
+`config/app.yaml` 只保留功能开关和配置文件路径：
+
+```yaml
+corenoc:
+  enabled: true
+  config_file: "./corenoc.yaml"
+```
+
+`config_file` 相对路径以当前 `app.yaml` 所在目录为基准，与进程工作目录无关。正式连接配置文件为 `config/corenoc.yaml`，填写各项目的 `name`、`base_url`、`token` 和允许的 `platforms`。项目键是稳定标识，不能用更换地址的方式将旧项目键复用于其他项目。`base_url` 可包含反向代理路径前缀，不能包含凭据、查询参数或片段，后端统一追加 `/api/integrations/model-weight-catalog/releases`。
+
+令牌直接填写在正式的 `config/corenoc.yaml` 中，例如：
+
+```yaml
+projects:
+  corenoc:
+    name: "CORENOC"
+    enabled: true
+    base_url: "http://192.168.1.192:35173"
+    allow_http: true
+    token: "<integration-token>"
+    platforms: [ARM-HS3403, ARM-NT530, ARM-NT692, ARM-TQ3588, ARM-YS3588, X86-CentOS, X86-Ubuntu, X86-RedHat]
+```
+
+`token` 填写令牌本身，不添加 `Bearer ` 前缀；接收端 `MODEL_WEIGHT_INTEGRATION_TOKEN` 与这里的值保持一致。该文件已加入 Git 忽略，权限为 `0600`。令牌不进入 API 响应、数据库快照或日志，发布批次仅保存配置引用。修改后重启后端生效；启用时缺少有效令牌会明确阻止启动，关闭功能时不要求独立配置文件存在。此前的 `token_env` 和可选 `env_file` 方式继续兼容，但当前部署不再需要 `corenoc.env`；同时配置 `token` 和 `token_env` 时优先使用 `token`。
+
+
+默认连接超时为 5 秒、读取超时为 30 秒，每轮最多发送 5 次（含首次发送）。连接默认要求 HTTPS 并校验证书，不跟随重定向。当前项目按部署地址配置 `base_url: "http://192.168.1.192:35173"` 和 `allow_http: true`，最终接口为 `POST http://192.168.1.192:35173/api/integrations/model-weight-catalog/releases`；其他项目使用 HTTP 时也须显式开启该选项。启动会自动迁移并新增 `corenoc_previews`、`corenoc_releases`、`corenoc_attempts` 三张表；发送任务保存在数据库，独立于训练任务调度器开关。
+
+### 发布操作与字段
+
+1. 从一个已打包权重包打开发布抽屉，选择目标项目和已验证适用的设备平台。
+2. 核对稳定模型标识、中文名、FTP 发布路径、实际训练日期和时间，填写必要的修正备注。类型由包的模型类型映射为 `detector`、`classifier`、`segmenter` 或 `other`；入口从包的配置快照读取。
+3. 点击“校验并预览发布内容”。后端校验压缩包 SHA256，并直接读取归档中的最终模型计算 MD5；不读取可能已变化的实验源文件，也不解压到磁盘。历史包缺少模型 MD5 时从归档计算。
+4. 核对预览的目标、平台、MD5 和训练时间，勾选人工确认后提交。预览有效期为 15 分钟，目标配置或包内容变化后须重新预览。
+5. 在“发布记录”查看各项目接收结果、冻结请求和逐次发送记录。目录成功登记后保留原始 CORENOC 接收时间、新增数、已有数及幂等回执标记。
+
+新增的 `ftp_path` 为可选字段：默认使用该权重包已上传的 FTP 路径（当前上传的是 `.tgz` 包），可以在发布前改填实际发布文件的路径。只填写以 `/` 开头、包含文件名的路径，不包含 FTP 主机、账号、密码或 URL，最多 1024 字符。未上传时默认留空。空值按协议保留接收端已登记路径；可通过新批次补填历史空路径，但同一模型、平台和 MD5 已登记的非空路径不能更改。FTP 状态或来源路径在预览后发生变化时，需要重新预览；已确认批次和历史重试仍沿用原 JSON，不会自动补写新字段。
+
+打包时优先使用 `results.png` 的文件时间，没有时使用 `results.csv` 的文件时间；两者均不存在时才提示缺少训练结束时间。该时间只作为待核实值。文件复制或迁移可能改变文件时间，发布人员应核实实际训练时间；提交给 CORENOC 的日期和时分秒均为北京时间（UTC+8），不使用打包时间代替。确认记录保留原始文件时间、确认后的日期时间和备注。当前系统没有登录身份来源，审计记录保存确认时间、请求来源地址和请求 ID，不将填写姓名视作已认证身份。
+
+平台映射：`3403 → ARM-HS3403`、`530 → ARM-NT530`、`692 → ARM-NT692`；`3588` 人工选择 TQ3588 / YS3588，`x86` 人工选择 CentOS / Ubuntu / RedHat。页面同时按目标项目允许的平台过滤，不自动将一份权重发布到所有候选设备。`ascend310p` 暂无协议枚举，不能发布。
+
+### 幂等、恢复与保护
+
+人工确认后每个目标项目产生独立批次。双击或重复确认相同内容会复用已有任务。发送始终使用冻结的请求 ID 和 JSON；确认凭据本身也可以在本地请求超时后重放。任务使用数据库租约认领，进程中断后租约到期可恢复，旧进程不能覆盖新进程的结果。
+
+- HTTP 200 只有在回执批次 ID、接收时间及计数通过校验后才视为成功。
+- 连接中断、超时、无效成功回执、408 和 5xx 显示“结果待确认”，沿用原批次退避重试。
+- 429 遵循 `Retry-After`；已有自动重试安排时不能通过人工按钮提前绕过等待。
+- 自动尝试耗尽后保留未明确结果的任务，可人工继续重试原批次。
+- 401 / 403 暂停，配置有效令牌或修正接收端权限后重试原批次。
+- 409 / 422 等明确拒绝停止重试，核对训练元数据和 FTP 路径等字段后重新预览、确认新内容，生成新批次；413 提示减少平台后拆分为新批次。首版每包每项目最多 8 项，低于协议的 200 项限制，并额外检查 256 KiB 大小。
+- 目标项目停用、地址、凭据配置引用或平台范围不再匹配时暂停旧任务，禁止静默改投。原配置引用下轮换令牌值不会改变目标。
+- 已确认且排队中、发送中、结果待确认、暂停或成功的权重包禁止原地覆盖和删除。新版本使用新包名；明确拒绝的历史发布记录仍予保留。
+
+CORENOC 按实际训练日期和时间选择公司基准，补传历史权重成功不一定成为最新基准。当前协议没有撤回发布接口。
+
+后端接口（相对应用 API 前缀）：
+
+| 接口 | 用途 |
+|---|---|
+| `GET /weight-packages/{id}/corenoc/options` | 项目候选与待核实默认值，不返回令牌 |
+| `POST /weight-packages/{id}/corenoc/preview` | 校验并冻结待确认请求 |
+| `POST /weight-packages/{id}/corenoc/releases` | 提交 `preview_token` 和 `confirmed: true`，创建持久化任务 |
+| `GET /weight-packages/{id}/corenoc/releases` | 发布历史与发送记录 |
+| `POST /weight-packages/{id}/corenoc/releases/{release_id}/retry` | 将原批次加入人工重试队列 |
+
+联调排查：发布记录会保留脱敏后的接收端具体校验信息，并显示条目位置；不会保存原始响应、输入回显或令牌。例如出现 `items.0.entry_name` 和 `\.bin$` 的约束提示，表示当前接收端仍只接受 `.bin` 入口。需要接收端将入口规则更新为同时支持 `.bin`、`.weights` 并部署，保持设备实际入口名。2026-12-08 对 `192.168.1.192:35173` 的诊断已确认该旧约束仍在线；诊断批次校验失败，没有登记权重。

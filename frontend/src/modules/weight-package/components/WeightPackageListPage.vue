@@ -1,5 +1,5 @@
 <template>
-  <PageHeader title="权重包管理" subtitle="查看本地权重包、下载及上传FTP">
+  <PageHeader title="权重包管理" subtitle="查看权重包、上传 FTP 及人工确认发布到 CORENOC">
     <template #actions><el-button :loading="loading" @click="fetchList">刷新</el-button></template>
   </PageHeader>
   <el-form inline @submit.prevent="search">
@@ -16,6 +16,7 @@
     <el-form-item label="模型 / 包名 / 实验"><el-input v-model="keyword" clearable placeholder="输入关键词" @keyup.enter="search" /></el-form-item>
     <el-form-item label="端侧平台"><el-select v-model="platform" clearable placeholder="全部平台" style="width: 140px"><el-option v-for="p in packagePlatforms" :key="p" :value="p" :label="p" /></el-select></el-form-item>
     <el-form-item label="FTP 状态"><el-select v-model="uploadStatus" clearable placeholder="全部" style="width: 140px"><el-option label="未上传" value="pending" /><el-option label="上传中" value="uploading" /><el-option label="已上传" value="succeeded" /><el-option label="上传失败" value="failed" /></el-select></el-form-item>
+    <el-form-item label="CORENOC 状态"><el-select v-model="corenocStatus" clearable placeholder="全部" style="width: 180px"><el-option v-for="(label, state) in corenocFilters" :key="state" :label="label" :value="state" /></el-select></el-form-item>
     <el-form-item><el-button type="primary" @click="search">查询</el-button><el-button @click="reset">重置</el-button></el-form-item>
   </el-form>
   <el-table :data="items" v-loading="loading" stripe>
@@ -38,6 +39,7 @@
     <el-table-column label="包大小" width="110"><template #default="{ row }">{{ formatBytes(row.size_bytes) }}</template></el-table-column>
     <el-table-column label="打包时间" width="175"><template #default="{ row }">{{ formatTime(row.created_at) }}</template></el-table-column>
     <el-table-column label="FTP 状态" width="165"><template #default="{ row }"><el-tag :type="row.upload_status === 'failed' ? 'danger' : row.ftp_uploaded ? 'success' : 'info'">{{ uploadLabel(row as WeightPackage) }}</el-tag></template></el-table-column>
+    <el-table-column label="CORENOC 发布" width="160"><template #default="{ row }"><el-button link :type="row.corenoc_status === 'succeeded' ? 'success' : row.corenoc_status === 'failed' ? 'danger' : 'primary'" @click="showCorenoc(row as WeightPackage, 'history')">{{ releaseLabels[row.corenoc_status || 'unpublished'] || row.corenoc_status }}</el-button></template></el-table-column>
     <el-table-column label="操作" width="180" fixed="right"><template #default="{ row }">
       <div class="package-actions">
         <el-button link type="primary" @click="showDetails(row as WeightPackage)">详情</el-button>
@@ -47,6 +49,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item @click="repackage(row as WeightPackage)">重新打包</el-dropdown-item>
+              <el-dropdown-item @click="showCorenoc(row as WeightPackage, 'publish')">发布到 CORENOC</el-dropdown-item>
               <el-dropdown-item @click="upload(row as WeightPackage)">上传FTP</el-dropdown-item>
               <el-dropdown-item divided @click="removePackage(row as WeightPackage)"><span class="delete-action">删除</span></el-dropdown-item>
             </el-dropdown-menu>
@@ -55,6 +58,7 @@
       </div>
     </template></el-table-column>
   </el-table>
+  <CorenocReleaseDrawer v-model="corenocVisible" :item="corenocItem" :initial-tab="corenocTab" @changed="fetchList" />
   <WeightPackageDetailDrawer v-model="detailVisible" :item="detailItem" />
   <WeightPackageDrawer v-if="repackItem" v-model="repackVisible" :exp-id="repackItem.exp_id" :source-file="repackItem.source_file" :initial-platform="repackItem.platform as PackagePlatform" :initial-runtime="repackItem.runtime" :initial-package-name="repackItem.package_name" @saved="fetchList" />
   <el-pagination v-model:current-page="page" v-model:page-size="pageSize" :total="total" :page-sizes="[10,20,50,100]" layout="total, sizes, prev, pager, next" @current-change="fetchList" @size-change="search" class="pagination" />
@@ -66,9 +70,16 @@ import axios from 'axios'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import WeightPackageDetailDrawer from './WeightPackageDetailDrawer.vue'
 import WeightPackageDrawer from './WeightPackageDrawer.vue'
+import CorenocReleaseDrawer from './CorenocReleaseDrawer.vue'
+import { releaseLabels } from '@/shared/api/modules/corenoc'
 import { getProjectList, type ProjectItem } from '@/shared/api/modules/projects'
 import { formatTime, formatBytes } from '@/shared/utils/format'
 import { packagePlatforms, listPackages, uploadPackage, downloadPackage, checkPackageDeletion, deletePackage, type WeightPackage, type PackagePlatform } from '@/shared/api/modules/weightPackages'
+const corenocVisible = ref(false); const corenocItem = ref<WeightPackage>()
+const corenocTab = ref<'publish' | 'history'>('publish')
+const corenocStatus = ref('')
+const corenocFilters = Object.fromEntries(Object.entries(releaseLabels).filter(([key]) => key !== 'mixed').map(([key, label]) => [key, key === 'unpublished' ? label : '含' + label + '记录']))
+function showCorenoc(item: WeightPackage, tab: 'publish' | 'history') { corenocItem.value = item; corenocTab.value = tab; corenocVisible.value = true }
 const items = ref<WeightPackage[]>([])
 const detailVisible = ref(false)
 const detailItem = ref<WeightPackage>()
@@ -100,7 +111,7 @@ let requestId = 0
 async function fetchList() {
   const current = ++requestId; loading.value = true
   try {
-    const data = await listPackages({ page: page.value, page_size: pageSize.value, keyword: keyword.value.trim() || undefined, platform: platform.value || undefined, model_type: modelType.value || undefined, project_id: projectId.value, upload_status: uploadStatus.value || undefined })
+    const data = await listPackages({ page: page.value, page_size: pageSize.value, keyword: keyword.value.trim() || undefined, platform: platform.value || undefined, model_type: modelType.value || undefined, project_id: projectId.value, upload_status: uploadStatus.value || undefined, corenoc_status: corenocStatus.value || undefined })
     if (current === requestId) {
       items.value = data.items; total.value = data.total
       const updated = data.items.find(item => item.id === detailItem.value?.id)
@@ -109,7 +120,7 @@ async function fetchList() {
   } finally { if (current === requestId) loading.value = false }
 }
 function search() { page.value = 1; fetchList() }
-function reset() { keyword.value = ''; platform.value = ''; uploadStatus.value = ''; modelType.value = ''; projectId.value = undefined; search() }
+function reset() { corenocStatus.value = ''; keyword.value = ''; platform.value = ''; uploadStatus.value = ''; modelType.value = ''; projectId.value = undefined; search() }
 function uploadLabel(item: WeightPackage) {
   if (item.upload_status === 'uploading') return '上传中'
   if (item.upload_status === 'failed') return item.ftp_uploaded ? '已上传（重传失败）' : '上传失败'

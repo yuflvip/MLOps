@@ -80,7 +80,10 @@ def install_routers(app: FastAPI, container: ApplicationContainer) -> None:
     from app.api.routers.system import router as system_router
     from app.api.routers.training import router as training_router
 
+    from app.api.routers.corenoc import router as corenoc_router
+
     api_router = APIRouter()
+    api_router.include_router(corenoc_router)
     api_router.include_router(weight_package_router)
     api_router.include_router(dataset_router)
     api_router.include_router(exp_router)
