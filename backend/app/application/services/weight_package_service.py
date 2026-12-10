@@ -23,6 +23,7 @@ from app.infrastructure.db.corenoc_models import CorenocReleaseModel
 from app.infrastructure.package_lock import package_lock
 from app.infrastructure.file_hashes import file_md5
 from app.infrastructure.onnx_metadata import inspect_onnx
+from app.infrastructure.rknn_metadata import validate_yolov8_rknn
 from app.application.services.exp_service import ExpService
 
 PLATFORMS = {"x86": ((".onnx", ".engine"), "x86"), "3403": ((".om",), None), "692": ((".bin",), "692"),
@@ -181,6 +182,12 @@ class WeightPackageService:
         size = exp.model_size or metadata["model_size"]
         if size and size not in {"%d×%d" % (width, height), "%dx%d" % (width, height)}:
             raise ExpValidationError("cfg输入尺寸与实验输入尺寸不一致")
+        if (platform == "3588" and conversion and conversion.converter_code == "onnx_to_rk3588"
+                and json.loads(conversion.params_json or "{}").get("profile") == "yolov8"):
+            try:
+                validate_yolov8_rknn(source, input_shape=[1, 3, height, width], classes=count)
+            except ValueError as exc:
+                raise ExpValidationError(str(exc)) from exc
         model_stem = bundle.removeprefix("weight_")
         if not model_stem:
             raise ExpValidationError("包名称去掉 weight_ 和 .tgz 后不能为空")

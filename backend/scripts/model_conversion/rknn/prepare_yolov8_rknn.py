@@ -107,6 +107,8 @@ def prepare(source: Path, destination: Path):
         onnx.save(result, str(staged))
         destination.hardlink_to(staged)
     print(json.dumps({"output": str(destination), "input_shape": shape, **metadata}, ensure_ascii=False))
+    return [{"name": item.name, "shape": [dim.dim_value for dim in item.type.tensor_type.shape.dim]}
+            for item in result.graph.output]
 
 
 if __name__ == "__main__":

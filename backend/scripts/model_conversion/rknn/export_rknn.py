@@ -16,6 +16,11 @@ import sys
 import tempfile
 import traceback
 
+# Keep the CLI independent of backend runtime dependencies. This shared reader
+# uses only the standard library and also protects packaging of older exports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from app.infrastructure.rknn_metadata import validate_yolov8_rknn
+
 
 def triplet(value: str) -> list[float]:
     try:
@@ -125,10 +130,11 @@ def convert(args):
     with tempfile.TemporaryDirectory(prefix="rknn-export-") as temp, chdir(temp):
         work = Path(temp)
         load_source = source
+        expected_outputs = None
         if args.profile == "yolov8":
             from prepare_yolov8_rknn import prepare
             load_source = work / "yolov8_rknn.onnx"
-            prepare(source, load_source)
+            expected_outputs = prepare(source, load_source)
             print("Output contract: rockchip_yolov8_9outputs; requires yolov8_postprocess.decode", flush=True)
         dataset = (prepare_dataset(dataset_dir, work, shape, args.resize_mode,
                                    args.color_order, args.max_samples)
@@ -153,6 +159,10 @@ def convert(args):
                 code = rknn.export_rknn(str(staged))
                 if code != 0 or not staged.is_file() or staged.stat().st_size == 0:
                     raise RuntimeError("export_rknn 未生成有效文件: %s" % code)
+                if args.profile == "yolov8":
+                    metadata = validate_yolov8_rknn(staged, expected_outputs=expected_outputs,
+                                                   input_shape=shape)
+                    print("YOLOv8 九输出校验通过: " + json.dumps(metadata["outputs"], ensure_ascii=False), flush=True)
                 if args.overwrite:
                     staged.replace(output)
                 else:
@@ -163,7 +173,7 @@ def convert(args):
             rknn.release()
 
 
-def run_checked_worker(command: list[str]) -> None:
+def run_checked_worker(command: list[str], *, require_yolov8_outputs: bool = False) -> None:
     """Native compiler errors can coexist with build() == 0; inspect native output too."""
     fatal = None
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -172,7 +182,11 @@ def run_checked_worker(command: list[str]) -> None:
             for line in process.stdout:
                 print(line, end="", flush=True)
                 plain = re.sub(r"\x1b\[[0-9;]*m", "", line)
-                if "REGTASK:" in plain and "exceeds the limit" in plain:
+                removed = re.search(r"These outputs (.+?) of model are constants,\s*remove it from RKNN model", plain)
+                if require_yolov8_outputs and removed:
+                    fatal = ("YOLOv8 九输出校验失败：编译器删除了常量输出 %s；拒绝发布模型，请检查源权重" %
+                             removed[1])
+                elif "REGTASK:" in plain and "exceeds the limit" in plain:
                     fatal = "RKNN 编译器寄存器参数溢出，拒绝发布模型；请使用匹配板端后处理的 RKNN 专用 ONNX"
                 elif (re.search(r"(?:^|\s)E RKNN:", plain) and fatal is None
                       and not re.search(r"Unkown op target: 0\s*$", plain)):
@@ -200,7 +214,8 @@ def publish(args, argv):
     with tempfile.TemporaryDirectory(prefix=".rknn-checked-", dir=output.parent) as temp:
         staged = Path(temp) / "model.rknn"
         run_checked_worker([sys.executable, "-u", str(Path(__file__).resolve()),
-                            *argv, "--output", str(staged), "--worker"])
+                            *argv, "--output", str(staged), "--worker"],
+                           require_yolov8_outputs=args.profile == "yolov8")
         if not staged.is_file() or staged.stat().st_size == 0:
             raise RuntimeError("RKNN 未生成非空模型")
         if args.overwrite:
