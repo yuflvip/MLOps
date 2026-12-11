@@ -225,6 +225,16 @@ RK3588 导出抽屉新增“输出格式”：默认保留原始 ONNX 输出；�
 
 每个尺度输出依次为：`boxes`（DFL 分布）、`scores`（类别概率）、`score_sum`（类别概率和，截断到 0～1）。共九个输出，布局为 NCHW。`yolov8_postprocess.py` 的 `decode(outputs)` 将反量化后的浮点输出恢复为原始 `[1,4+类别数,候选框数]` 的 xywh + 类别概率；之后还需业务已有的置信度过滤、按类别 NMS 和 letterbox 坐标还原。INT8 原生输出必须先按各输出张量的 zero-point/scale 反量化，或用 Runtime 的 `want_float=1`。不得把九输出模型直接交给原先单输出模型的后处理。
 
+选择九输出时，脚本拦截 Toolkit 删除常量输出的警告，并在发布前读取最终 `.rknn` 的元数据，检查输出数量、名称、顺序、NCHW 尺寸是否与适配 ONNX 一致。缺少输出或元数据无法验证时，转换失败，保留原目标文件。元数据读取目前支持 Toolkit2 2.5.0 的 RKNN v6 容器，未知版本拒绝通过严格校验。历史九输出转换产物在打包预览和创建时也重新检查输出结构、类别数与 cfg 输入尺寸。保留原始输出模式不增加此约束；这些检查不代替板端推理和精度验证。
+
+训练侧的 P5 分支退化可使用 `scripts/diagnose_yolo_p5.py` 独立诊断，不修改 Ultralytics 源码。用原训练环境的 `python -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node=4` 启动脚本，传入 `--source-root`（训练源码目录）、`--original-args`（原实验 args.yaml）、`--output`（提前创建的新目录）。原训练参数及 600 轮学习率计划保持不变，仅替换输出目录；默认观察 10 轮，或运行满 1 小时后在轮末停止。`--observe-epochs`、`--max-hours` 可调整观察范围；在输出目录创建 `STOP` 文件也会在轮末停止。
+
+诊断记录包括各 rank 的 `rank-*.jsonl`（三尺度正样本分配及目标分数、AMP 是否跳过更新、优化器更新前后的梯度和权重、FP16 转存统计），以及初始化、最佳和最新 FP32 权重快照、逐轮检测头快照。FP32 快照同时保留 live model 和 EMA，保存发生在原训练器的精度转换及非有限值清理之前；这些快照用于取证，不包含完整优化器和随机数状态，不可直接用于 `resume=True`。日志中的目标分配统计按 rank 记录，汇总时将各 rank 的计数及目标分数相加。
+
+针对当前 MuSGD 的分类头三倍学习率，可用 `--cls-lr-multiplier 1` 做单变量对照：仅将分类头参数组的学习率倍率从 3 改为 1，其他组和优化器设置保持不变；省略该参数时完全沿用训练器原行为。实验仍使用原始 `epochs` 调度，观察轮数由 `--observe-epochs` 限制。四卡通信若需禁用 IB，按主机配置在启动前设置 `NCCL_IB_DISABLE=1`；实际环境和诊断脚本哈希会记录到 manifest。
+
+`--disable-amp` 仅将原训练的 `amp` 改为 `False`，可独立验证混合精度的影响；不指定学习率倍率时仍保留原始三倍分类头学习率。`p5_logits` 事件记录 P5 实际输出 dtype、logit 范围，以及同一组 logit 使用 FP32、FP16 计算 sigmoid 的结果；该对比只检查概率表示范围，不等同于重放整个网络的 AMP 计算。
+
 也可先独立执行 `prepare_yolov8_rknn.py --onnx best.onnx --output best_rk3588.onnx`，检查生成的 ONNX 后再以默认 `--profile generic` 转换，避免重复适配。适配方式依据本机 Rockchip YOLOv8 示例的检测头约定，验证记录见 `docs/rknn-business-validation-20261112.json`。
 
 2026-11-12 后续业务验证已完成：直接以 `yolov8n_20261101_exp/weights/best.onnx` 为源，使用 `--profile yolov8` 成功生成 FP16 / INT8，在原有板端 Runtime 1.6.0、驱动 0.7.2 上推理，无需替换系统库。5 张未参与校准的图片上，原 ONNX 有 58 个检测；FP16 的 58 个检测全部匹配，匹配框平均 IoU 0.99424。INT8 用 200 张图片校准后得到 54 个检测，其中 53 个同类别且 IoU≥0.5 的匹配，仍有量化偏差，因此当前优先使用 FP16。上述仅为小样本 ONNX 一致性测试，不是完整验证集 mAP 验收。
